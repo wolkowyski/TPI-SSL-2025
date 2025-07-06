@@ -1,0 +1,10 @@
+{
+    "equipos": [
+        {
+            "nombre": "Equipo Alfa",
+            "email": "alfa@ejemplo.com",
+            "version": "1.0",
+            "link": "https://www.ejemplo.com"
+        }
+    ]
+}

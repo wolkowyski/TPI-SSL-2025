@@ -1,0 +1,114 @@
+{
+  "equipos": [
+    {
+      "nombre_equipo": "The Parsing Dead",
+      "identidad_equipo": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiqAP77FkSosbS3syeMIRBx_KdHRv6NPT_HdaUtai4ipSqLqNonCoQaibdizfx-GL6BDy_ACBqT4CKRImVJ4E8RUDA1ah-GO8IVKCq7KTSnAftFrb-J72RIAp_A-ioHaGtjvW6VJGJt_9ow/s1600/The-Walking-Dead.jpg",
+      "dirección": {
+        "calle": "French 414",
+        "ciudad": "Resistencia",
+        "país": "Argentina"
+      },
+      "link": "https://frre.cvg.utn.edu.ar",
+      "carrera": "Ingeniería en Sistemas de Información",
+      "asignatura": "Sintaxis y Semántica de los Lenguajes",
+      "universidad_regional": "UTN FRRe",
+      "alianza_equipo": "Code Avengers",
+      "integrantes": [
+        {
+          "nombre": "Braian Wolkowyski",
+          "edad": 20,
+          "cargo": "Project Manager",
+          "foto": "https://static.wikia.nocookie.net/character-stats-and-profiles/images/b/b3/Gigachad.ab28dd28.png/revision/latest/scale-to-width-down/750?cb=20230109100617",
+          "email": "braian.wolkowyski@utn.edu.ar",
+          "habilidades": "Python, PLY, Liderazgo",
+          "salario": 150000.50,
+          "activo": true
+        },
+        {
+          "nombre": "Oriana Aguilar",
+          "edad": 20,
+          "cargo": "Developer",
+          "foto": "https://png.pngtree.com/png-clipart/20231120/original/pngtree-stunning-20yearold-asian-woman-captured-in-a-photo-png-image_13658513.png",
+          "email": "oriana.aguilar@utn.edu.ar",
+          "habilidades": "Python, HTML, CSS",
+          "salario": 120000,
+          "activo": true
+        },
+        {
+          "nombre": "Romina Sánchez",
+          "edad": 20,
+          "cargo": "UX designer",
+          "foto": "https://img.freepik.com/foto-gratis/mujer-pelirroja_1122-805.jpg?semt=ais_hybrid&w=740",
+          "email": "romina.sanchez@utn.edu.ar",
+          "habilidades": "UX, UI, Figma",
+          "salario": 110000,
+          "activo": false
+        },
+        {
+          "nombre": "Gustavo Fernández",
+          "edad": 33,
+          "cargo": "Devops",
+          "foto": "https://i.pinimg.com/736x/e8/34/24/e8342408ebab72d013ed2c8e14b52fd3.jpg",
+          "email": "gustavo.fernandez@utn.edu.ar",
+          "habilidades": "AWS, Docker, Linux",
+          "salario": 130000,
+          "activo": true
+        }
+      ],
+      "proyectos": [
+        {
+          "nombre": "Analizador JSON",
+          "estado": "Done",
+          "resumen": "Desarrollo de un analizador léxico y sintáctico para archivos JSON.",
+          "fecha_inicio": "2024-03-01",
+          "fecha_fin": "2024-06-30",
+          "video": "https://www.youtube.com/watch?v=rfscVS0vtbw",
+          "conclusion": "El proyecto fue exitoso y se cumplieron todos los objetivos.",
+          "tareas": [
+            {
+              "nombre": "Diseño del lexer",
+              "estado": "Done",
+              "resumen": "Definición de tokens y expresiones regulares.",
+              "fecha_inicio": "2024-03-01",
+              "fecha_fin": "2024-03-15"
+            },
+            {
+              "nombre": "Implementación del parser",
+              "estado": "Done",
+              "resumen": "Construcción de la gramática y reglas de análisis.",
+              "fecha_inicio": "2024-03-16",
+              "fecha_fin": "2024-04-10"
+            },
+            {
+              "nombre": "Interfaz gráfica",
+              "estado": "In progress",
+              "resumen": "Desarrollo de la interfaz con Tkinter.",
+              "fecha_inicio": "2024-04-11",
+              "fecha_fin": null
+            }
+          ]
+        },
+        {
+          "nombre": "Documentación",
+          "estado": "In progress",
+          "resumen": "Redacción de la documentación técnica y manual de usuario.",
+          "fecha_inicio": "2024-05-01",
+          "fecha_fin": null,
+          "video": "https://www.youtube.com/watch?v=3fumBcKC6RE",
+          "conclusion": "",
+          "tareas": [
+            {
+              "nombre": "Manual de usuario",
+              "estado": "To do",
+              "resumen": "",
+              "fecha_inicio": null,
+              "fecha_fin": null
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "version": "1.0.0",
+  "firma_digital": "The Parsing Dead - UTN FRRe"
+}

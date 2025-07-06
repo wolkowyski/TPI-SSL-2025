@@ -1,0 +1,43 @@
+{
+  "equipos": [
+    {
+      "nombre_equipo": "DB Admins",
+      "identidad_equipo": 404,
+      "direccion": "Ruta 11 KM 1000",
+      "link": "https://dbadmins.com",
+      "carrera": "Ingenieria en Sistemas",
+      "asignatura": "Bases de Datos",
+      "universidad_regional": "UTN FRRe",
+      "alianza_equipo": "Alianza Oeste",
+      "integrantes": [
+        {
+          "nombre": "Romina Sanchez",
+          "edad": 23,
+          "cargo": "DB admin",
+          "foto": "https://fotos.com/romina.jpg",
+          "email": "romina@utn.edu.ar",
+          "habilidades": ["SQL", "NoSQL"],
+          "salario": 120000.00,
+          "activo": false
+        }
+      ],
+      "proyectos": [
+        {
+          "nombre": "Migracion DB",
+          "resumen": "Migracion de base de datos",
+          "tareas": [
+            {
+              "estado": "Canceled",
+              "fecha_inicio": "2024-01-01",
+              "fecha_fin": "2024-02-01"
+            }
+          ],
+          "video": "https://videos.com/migracion.mp4",
+          "conclusion": "Proyecto cancelado"
+        }
+      ],
+      "firma_digital": null,
+      "version": 4.0
+    }
+  ]
+}

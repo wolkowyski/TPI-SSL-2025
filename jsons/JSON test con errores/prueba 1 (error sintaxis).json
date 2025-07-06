@@ -1,0 +1,53 @@
+{
+  "equipos": [
+    {
+      "nombre_equipo": "The Parsing Dead",
+      "identidad_equipo": 101,
+      "direccion": "Av. Siempre Viva 742",
+      "link": "https://utn.edu.ar",
+      "carrera": "Ingenieria en Sistemas",
+      "asignatura": "Sintaxis y Semantica",
+      "universidad_regional": "UTN FRRe",
+      "alianza_equipo": "Alianza Norte",
+      "integrantes": [
+        {
+          "nombre": "Braian Wolkowyski",
+          "edad": 25,
+          "cargo": "Developer",
+          "foto": "https://fotos.com/braian.jpg",
+          "email": "braian@utn.edu.ar",
+          "habilidades": ["Python", "Lex", "Yacc"],
+          "salario": 123456.78,
+          "activo": true
+        }
+        {
+          "nombre": "Romina Sanchez",
+          "edad": 23,
+          "cargo": "UX designer",
+          "foto": "https://fotos.com/romina.jpg",
+          "email": "romina@utn.edu.ar",
+          "habilidades": ["UX", "UI", "Figma"],
+          "salario": 110000.00,
+          "activo": false
+        }
+      ],
+      "proyectos": [
+        {
+          "nombre": "Lexer Analyzer",
+          "resumen": "Un analizador lexico en Python",
+          "tareas": [
+            {
+              "estado": "In progress",
+              "fecha_inicio": "2024-05-01",
+              "fecha_fin": "2024-06-01"
+            }
+          ],
+          "video": "https://videos.com/lexer.mp4",
+          "conclusion": "Proyecto finalizado con exito"
+        }
+      ],
+      "firma_digital": null,
+      "version": 1.0
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "equipos": [
+    {
+      "nombre_equipo": "DevOps Crew",
+      "identidad_equipo": 303,
+      "direccion": "Boulevard Central 456",
+      "link": "https://devopscrew.com",
+      "carrera": "Ingenieria en Sistemas",
+      "asignatura": "DevOps",
+      "universidad_regional": "UTN FRRe",
+      "alianza_equipo": "Alianza Este",
+      "integrantes": [
+        {
+          "nombre": "Gustavo Fernandez",
+          "edad": 26,
+          "cargo": "Devops",
+          "foto": "https://fotos.com/gustavo.jpg",
+          "email": "gustavo@utn.edu.ar",
+          "habilidades": ["Docker", "Kubernetes"],
+          "salario": 140000.00,
+          "activo": true
+        }
+      ],
+      "proyectos": [
+        {
+          "nombre": "Infraestructura Cloud",
+          "resumen": "Automatizacion de infraestructura",
+          "tareas": [
+            {
+              "estado": "On hold",
+              "fecha_inicio": "2024-03-01",
+              "fecha_fin": "2024-04-01"
+            }
+          ],
+          "video": "https://videos.com/infra.mp4",
+          "conclusion": "Pausado temporalmente"
+        }
+      ],
+      "firma_digital": null,
+      "version": 3.0
+    }
+  ]
+}

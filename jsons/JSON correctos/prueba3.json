@@ -1,0 +1,43 @@
+{
+  "equipos": [
+    {
+      "nombre_equipo": "Syntax Masters",
+      "identidad_equipo": 202,
+      "direccion": "Calle Falsa 123",
+      "link": "http://syntaxmasters.com",
+      "carrera": "Licenciatura en Informatica",
+      "asignatura": "Compiladores",
+      "universidad_regional": "UTN FRRe",
+      "alianza_equipo": "Alianza Sur",
+      "integrantes": [
+        {
+          "nombre": "Oriana Aguilar",
+          "edad": 24,
+          "cargo": "Project Manager",
+          "foto": "https://fotos.com/oriana.jpg",
+          "email": "oriana@utn.edu.ar",
+          "habilidades": ["Gestion", "Python"],
+          "salario": 130000.00,
+          "activo": true
+        }
+      ],
+      "proyectos": [
+        {
+          "nombre": "Parser Pro",
+          "resumen": "Proyecto de parser avanzado",
+          "tareas": [
+            {
+              "estado": "To do",
+              "fecha_inicio": "2024-06-10",
+              "fecha_fin": "2024-07-10"
+            }
+          ],
+          "video": "https://videos.com/parser.mp4",
+          "conclusion": "En desarrollo"
+        }
+      ],
+      "firma_digital": null,
+      "version": 2.0
+    }
+  ]
+}
