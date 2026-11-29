@@ -1,7 +1,7 @@
 # TPI SSL 2025 · Analizador léxico y sintáctico de JSON
 
 [![Python](https://img.shields.io/badge/Python-3.13-3776AB?style=flat&logo=python&logoColor=white)](https://www.python.org/)
-[![PLY](https://img.shields.io/badge/PLY-lex%20%2F%20yacc-555)](https://www.dabeaz.com/ply/)
+[![PLY](https://img.shields.io/badge/PLY-lex%20%2F%20yacc-555)](https://github.com/dabeaz/ply)
 [![Tkinter](https://img.shields.io/badge/GUI-Tkinter-informational)](https://docs.python.org/3/library/tkinter.html)
 [![Tests](https://github.com/wolkowyski/TPI-SSL-2025/actions/workflows/tests.yml/badge.svg)](https://github.com/wolkowyski/TPI-SSL-2025/actions/workflows/tests.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
