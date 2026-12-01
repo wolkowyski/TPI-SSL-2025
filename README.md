@@ -63,7 +63,7 @@ TPI-SSL-2025/
 │   ├── ejemplo.html         # Salida generada a partir de ejemplo.json
 │   └── *.spec, *.ico        # Configuración e íconos de PyInstaller
 ├── jsons/                   # Casos de prueba válidos y con errores
-└── doc/                     # Informe, guías y limitaciones
+└── doc/                     # Informe y guías
 ```
 
 `parser_variante.py` es una versión de trabajo que quedó junto a la entrega: acepta claves sin tilde (`direccion`, `pais`), hace `país` opcional dentro de `dirección` y busca claves inválidas con expresiones regulares antes de parsear. La versión entregada y la de los ejecutables es `parser.py`.
@@ -89,11 +89,6 @@ En [`doc/`](doc):
 - *Documentación-Informe (Segunda Entrega) 2025*: el informe final, en PDF y Word.
 - *Guía - Forma de ejecutar el programa*: cómo ejecutar el lexer y el parser, con capturas.
 - *Guía - Modo de ejecución (borrador)*: una versión anterior de la misma guía.
-- *Limitaciones y Consideraciones*: los defectos conocidos y su impacto.
-
-**Limitaciones conocidas:**
-- El análisis se detiene en el primer error de sintaxis.
-- En la versión de consola, las rutas de archivo no pueden contener espacios.
 
 ## Licencia
 
