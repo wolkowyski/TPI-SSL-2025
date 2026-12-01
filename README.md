@@ -11,7 +11,7 @@
 Trabajo Práctico Integrador de **Sintaxis y Semántica de los Lenguajes** (UTN FRRe, 2025).
 Un intérprete para un formato JSON de *equipos de trabajo*: tokeniza el archivo, valida su gramática y su semántica, y genera una vista HTML con los datos.
 
-**Grupo The Parsing Dead:** Braian Leonel Wolkowyski (líder) · Oriana Belén Aguilar · Romina Alejandra Sánchez · Gustavo Félix Fernández Calvi
+**Grupo The Parsing Dead:** Oriana Belén Aguilar · Gustavo Félix Fernández Calvi · Romina Alejandra Sánchez · Braian Leonel Wolkowyski
 
 ---
 
