@@ -221,7 +221,7 @@ def t_DATE(t):
 
 # Reconoce números flotantes
 def t_FLOAT(t):
-    r'\d+\.\d+'
+    r'\d+\.\d{1,2}'
     t.value = float(t.value)
     return t
 
@@ -281,6 +281,15 @@ def t_STRING(t):
     t.value = value
     return t
 
+def calcular_columna(input_text, token):
+    """
+    Calcula la columna (posición horizontal) de un token
+    """
+    ultima_linea = input_text.rfind('\n', 0, token.lexpos)
+    if ultima_linea < 0:
+        ultima_linea = -1
+    return token.lexpos - ultima_linea
+
 # =========================
 # CONTROL DE ERRORES Y CASOS ESPECIALES
 # =========================
@@ -302,8 +311,11 @@ def t_newline(t):
 # Maneja caracteres ilegales (no reconocidos por ningún token)
 def t_error(t):
     global acumular_errores_lexicos
+    columna = calcular_columna(t.lexer.lexdata, t)
     if acumular_errores_lexicos:
-        errores_lexicos.append(f"[ERROR LÉXICO] Línea {t.lineno}: carácter inesperado '{t.value[0]}'")
+        errores_lexicos.append(
+            f"[ERROR LÉXICO] Línea {t.lineno}, Columna {columna}: carácter inesperado '{t.value[0]}'"
+        )
     t.lexer.skip(1)
 
 # =========================
