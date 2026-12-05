@@ -3,12 +3,10 @@
 # =========================
 
 import ply.lex as lex # Importa PLY para el análisis léxico
-import tkinter as tk  # Para la interfaz gráfica (no se usa en el lexer puro, pero sí en la app)
-from tkinter import filedialog, scrolledtext, messagebox  # Widgets de Tkinter
 import getpass  # Para obtener el usuario del sistema (solo para los banners)
 from datetime import datetime  # Para mostrar la hora en los banners
 from colorama import init, Fore, Style  # Para colorear la salida en consola
-import re  # Expresiones regulares
+import sys  # Argumentos de la versión de consola
 
 # Inicializar colorama (importante para Windows)
 init(autoreset=True)
@@ -324,3 +322,94 @@ def t_error(t):
 
 # Crea el analizador léxico con todas las reglas definidas
 lexer = lex.lex()
+
+
+# =========================
+# VERSIÓN DE CONSOLA (lexer.exe)
+# =========================
+
+def tokenizar(texto):
+    """Devuelve los tokens (tipo, valor, línea) y los errores léxicos de un texto."""
+    global acumular_errores_lexicos
+    errores_lexicos.clear()
+    acumular_errores_lexicos = True
+    analizador = lexer.clone()
+    analizador.lineno = 1
+    analizador.input(texto)
+    tokens_encontrados = [(tok.type, str(tok.value), tok.lineno) for tok in analizador]
+    return tokens_encontrados, list(errores_lexicos)
+
+
+def mostrar_tokens(texto):
+    """Imprime la tabla de tokens y los errores léxicos. Devuelve 1 si hubo errores."""
+    tokens_encontrados, errores = tokenizar(texto)
+    print(f"{'LÍNEA':>5}  {'TIPO':<18} VALOR")
+    print("-" * 60)
+    for tipo, valor, linea in tokens_encontrados:
+        print(f"{linea:>5}  {tipo:<18} {valor}")
+    print()
+    for error in errores:
+        print_error(error)
+    if errores:
+        print_warning(f"{len(tokens_encontrados)} tokens, {len(errores)} errores léxicos.")
+        return 1
+    print_success(f"{len(tokens_encontrados)} tokens, sin errores léxicos.")
+    return 0
+
+
+def leer_archivo(ruta):
+    with open(ruta, encoding="utf-8") as archivo:
+        return archivo.read()
+
+
+def menu_consola():
+    """Menú interactivo: analizar un archivo, analizar texto escrito a mano o salir."""
+    print_ascii_art()
+    print_banner()
+    while True:
+        print_menu()
+        opcion = input("Opción: ").strip()
+        if opcion == "1":
+            ruta = input("Ruta del archivo .json: ").strip().strip('"')
+            try:
+                mostrar_tokens(leer_archivo(ruta))
+            except OSError as error:
+                print_error(f"No se pudo leer el archivo: {error}")
+        elif opcion == "2":
+            print("Escribí el texto. Una línea vacía termina la entrada.")
+            lineas = []
+            while True:
+                linea = input()
+                if not linea:
+                    break
+                lineas.append(linea)
+            mostrar_tokens("\n".join(lineas))
+        elif opcion == "3":
+            print_despedida()
+            return 0
+        else:
+            print_warning("Opción no válida.")
+
+
+def main(argumentos):
+    """``lexer.py archivo.json`` muestra los tokens del archivo; sin argumentos abre el menú."""
+    if argumentos:
+        codigo = 0
+        for ruta in argumentos:
+            try:
+                codigo |= mostrar_tokens(leer_archivo(ruta))
+            except OSError as error:
+                print_error(f"No se pudo leer el archivo: {error}")
+                codigo = 2
+        return codigo
+    try:
+        return menu_consola()
+    except (EOFError, KeyboardInterrupt):
+        print()
+        return 0
+
+
+if __name__ == "__main__":
+    for flujo in (sys.stdout, sys.stderr):
+        flujo.reconfigure(encoding="utf-8")
+    sys.exit(main(sys.argv[1:]))
