@@ -1,0 +1,114 @@
+{
+  "equipos": [
+    {
+      "nombre_equipo": "The Parsing Dead",
+      "identidad_equipo": "https://ejemplo.com/logo.png",
+      "dirección": {
+        "calle": "French 414",
+        "ciudad": "Resistencia",
+        "país": "Argentina"
+      },
+      "link": "https://frre.cvg.utn.edu.ar",
+      "carrera": "Ingeniería en Sistemas de Información",
+      "asignatura": "Sintaxis y Semántica de los Lenguajes",
+      "universidad_regional": "UTN FRRe",
+      "alianza_equipo": "Code Avengers",
+      "integrantes": [
+        {
+          "nombre": "Integrante 1",
+          "edad": 20,
+          "cargo": "Project Manager",
+          "foto": "https://ejemplo.com/foto1.png",
+          "email": "integrante1@ejemplo.com",
+          "habilidades": "Python, PLY, Liderazgo",
+          "salario": 150000.5,
+          "activo": true
+        },
+        {
+          "nombre": "Integrante 2",
+          "edad": 20,
+          "cargo": "Developer",
+          "foto": "https://ejemplo.com/foto2.png",
+          "email": "integrante2@ejemplo.com",
+          "habilidades": "Python, HTML, CSS",
+          "salario": 120000,
+          "activo": true
+        },
+        {
+          "nombre": "Integrante 3",
+          "edad": 20,
+          "cargo": "UX designer",
+          "foto": "https://ejemplo.com/foto3.png",
+          "email": "integrante3@ejemplo.com",
+          "habilidades": "UX, UI, Figma",
+          "salario": 110000,
+          "activo": false
+        },
+        {
+          "nombre": "Integrante 4",
+          "edad": 33,
+          "cargo": "Devops",
+          "foto": "https://ejemplo.com/foto4.png",
+          "email": "integrante4@ejemplo.com",
+          "habilidades": "AWS, Docker, Linux",
+          "salario": 130000,
+          "activo": true
+        }
+      ],
+      "proyectos": [
+        {
+          "nombre": "Analizador JSON",
+          "estado": "Done",
+          "resumen": "Desarrollo de un analizador léxico y sintáctico para archivos JSON.",
+          "tareas": [
+            {
+              "nombre": "Diseño del lexer",
+              "estado": "Done",
+              "resumen": "Definición de tokens y expresiones regulares.",
+              "fecha_inicio": "2024-03-01",
+              "fecha_fin": "2024-03-15"
+            },
+            {
+              "nombre": "Implementación del parser",
+              "estado": "Done",
+              "resumen": "Construcción de la gramática y reglas de análisis.",
+              "fecha_inicio": "2024-03-16",
+              "fecha_fin": "2024-04-10"
+            },
+            {
+              "nombre": "Interfaz gráfica",
+              "estado": "In progress",
+              "resumen": "Desarrollo de la interfaz con Tkinter.",
+              "fecha_inicio": "2024-04-11",
+              "fecha_fin": null
+            }
+          ],
+          "fecha_inicio": "2024-03-01",
+          "fecha_fin": "2024-06-30",
+          "video": "https://www.youtube.com/watch?v=rfscVS0vtbw",
+          "conclusion": "El proyecto fue exitoso y se cumplieron todos los objetivos."
+        },
+        {
+          "nombre": "Documentación",
+          "estado": "In progress",
+          "resumen": "Redacción de la documentación técnica y manual de usuario.",
+          "tareas": [
+            {
+              "nombre": "Manual de usuario",
+              "estado": "To do",
+              "resumen": "",
+              "fecha_inicio": null,
+              "fecha_fin": null
+            }
+          ],
+          "fecha_inicio": "2024-05-01",
+          "fecha_fin": null,
+          "video": "https://www.youtube.com/watch?v=3fumBcKC6RE",
+          "conclusion": ""
+        }
+      ]
+    }
+  ],
+  "version": "1.0.0",
+  "firma_digital": "The Parsing Dead - UTN FRRe"
+}
