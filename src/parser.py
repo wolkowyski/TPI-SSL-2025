@@ -12,6 +12,7 @@ import webbrowser        # Para abrir la vista previa HTML en el navegador
 import tempfile          # Para archivos temporales (vista previa HTML)
 import os                # Para manejo de rutas de archivos
 import datetime          # Para validaciones de fecha y mostrar hora
+import sys               # Para saber si hay consola (parser.exe no tiene)
 
 errores_sintacticos = [] # Lista global para acumular errores sintácticos
 
@@ -167,7 +168,6 @@ SCHEMA = {
 }
 
 import re
-import json
 
 def calcular_columna(input_text, token):
     """
@@ -184,7 +184,6 @@ def mapear_claves_a_lineas(texto):
 
     clave_regex = re.compile(r'"([^"]+)"\s*:')
     stack = []
-    indices = []
 
     # Preprocesar para saber en qué línea empieza cada carácter
     char_to_line = []
@@ -227,7 +226,7 @@ def buscar_claves_invalidas(texto, claves_validas):
 def p_objeto(p):
     'objeto : LBRACE elementos RBRACE'
     # Convierte la lista de pares clave-valor en un diccionario Python
-    p[0] = {k: v for k, v in p[2]} 
+    p[0] = {k: v for k, v in p[2]}
 
 # Una lista puede ser una secuencia de valores entre corchetes, o estar vacía
 def p_lista(p):
@@ -266,9 +265,16 @@ def p_error(p):
         errores_sintacticos.append(
             "[ERROR SINTÁCTICO] al final del archivo: estructura incompleta."
         )
-        
-# Inicializa el parser de PLY con las reglas definidas arriba
-parser = yacc.yacc()
+
+# Inicializa el parser de PLY con las reglas definidas arriba.
+# En parser.exe (sin consola) sys.stderr es None: si PLY escribe un aviso ahí,
+# el programa se cae al iniciar. Las tablas se arman en memoria cada vez (la
+# gramática es chica), así no se escriben parsetab.py ni parser.out.
+parser = yacc.yacc(
+    debug=False,
+    write_tables=False,
+    errorlog=yacc.PlyLogger(sys.stderr) if sys.stderr else yacc.NullLogger(),
+)
 
 # =========================
 # FUNCIONES DE PRETTY PRINT Y HTML
@@ -349,13 +355,13 @@ def json_to_html(tree, errores=None):
         for equipo in equipos:
             html += "<div style='border:1px solid gray; padding:20px; margin-bottom:20px;'>"
             html += f"<h2>{mostrar(equipo.get('nombre_equipo'))}</h2>"
-            html += f"<p><b>Identidad:</b> "
+            html += "<p><b>Identidad:</b> "
             if equipo.get('identidad_equipo'):
                 html += f"<img src='{equipo['identidad_equipo']}' width='100'>"
             else:
                 html += mostrar(None)
             html += "</p>"
-            html += f"<p><b>Link:</b> "
+            html += "<p><b>Link:</b> "
             if equipo.get('link'):
                 html += f"<a href='{equipo['link']}'>{equipo['link']}</a>"
             else:
@@ -367,7 +373,11 @@ def json_to_html(tree, errores=None):
 
             #  acepta 'dirección' y 'país' con tilde o sin tilde
             dir_ = equipo.get('direccion') or equipo.get('dirección') or {}
-            if dir_:
+            if dir_ and not isinstance(dir_, dict):
+                # Una dirección escrita como texto es un error semántico (ya
+                # informado arriba), pero el HTML tiene que poder generarse igual.
+                html += f"<p><b>Dirección:</b> {mostrar(dir_)}</p>"
+            elif dir_:
                 calle = mostrar(dir_.get('calle'))
                 ciudad = mostrar(dir_.get('ciudad'))
                 # Busca 'pais' o 'país'
@@ -486,9 +496,6 @@ THEMES = {
 # CLASE PRINCIPAL DE LA APP (INTERFAZ GRÁFICA)
 # =========================
 
-import datetime
-import re
-
 def es_fecha_valida(fecha_str):
     try:
         datetime.datetime.strptime(fecha_str, "%Y-%m-%d")
@@ -514,7 +521,7 @@ def get_linea_objeto(path, obj, claves_linea):
 
 def check_obj(obj, schema, path, errores, claves_linea):
     # 1. Chequear claves obligatorias
-    # 2. Valida un objeto JSON contra un esquema: 
+    # 2. Valida un objeto JSON contra un esquema:
     # 3. Chequea claves obligatorias y opcionales.
     # 4. Detecta claves no permitidas.
     # 5. Realiza validaciones de tipo, formato y valores permitidos.
@@ -635,7 +642,7 @@ def check_obj(obj, schema, path, errores, claves_linea):
                 # Si la diferencia es por cantidad, no por orden
                 linea = get_linea_objeto(path, obj, claves_linea)
                 errores.append(f"[SEMÁNTICO] El orden de las claves en {path} es incorrecto (línea {linea}). Debe ser: {schema['orden']}")
-            
+
 def validar_semantica(arbol, claves_linea):
     errores = []
 
@@ -680,10 +687,70 @@ def validar_semantica(arbol, claves_linea):
                 if not isinstance(tareas, list):
                     errores.append(f"[SEMÁNTICO] 'tareas' debe ser una lista en {path_proyecto}")
                 else:
-                    for l, tarea in enumerate(tareas):
-                        path_tarea = f"{path_proyecto}.tareas[{l}]"
+                    for indice_tarea, tarea in enumerate(tareas):
+                        path_tarea = f"{path_proyecto}.tareas[{indice_tarea}]"
                         check_obj(tarea, SCHEMA["tarea"], path_tarea, errores, claves_linea)
     return errores
+
+def analizar_texto(texto):
+    """Analiza un texto JSON completo, igual que el botón Analizar de la app.
+
+    Devuelve un diccionario con los tokens (tipo, valor, línea), el árbol
+    sintáctico (o None si no se pudo parsear), la lista de errores léxicos,
+    sintácticos y semánticos, y el HTML generado. No depende de la interfaz,
+    así se puede usar desde las pruebas.
+    """
+    global errores_sintacticos
+    lexer.errores_lexicos.clear()
+    errores_sintacticos.clear()
+
+    claves_linea = mapear_claves_a_lineas(texto)
+    tokens_list = []
+
+    # PRIMERA pasada: tokens y errores léxicos
+    lexer.acumular_errores_lexicos = True
+    lexer.lexer.lineno = 1
+    lexer.lexer.input(texto)
+    for tok in lexer.lexer:
+        tokens_list.append((tok.type, str(tok.value), tok.lineno))
+
+    # SEGUNDA pasada: parser, pero SIN acumular errores léxicos
+    lexer.acumular_errores_lexicos = False
+    nuevo_lexer = lexer.lex.lex(module=lexer)
+    nuevo_lexer.lineno = 1
+    parser.input_text = texto
+    resultado = parser.parse(texto, lexer=nuevo_lexer)
+
+    # Validación semántica o búsqueda de claves inválidas
+    errores_semantica = []
+    if resultado is not None:
+        errores_semantica = validar_semantica(resultado, claves_linea)
+    else:
+        claves_validas = set(lexer.reserved.keys())
+        errores_semantica = buscar_claves_invalidas(texto, claves_validas)
+
+    # --- FILTRADO DE ERRORES SINTÁCTICOS ---
+    errores_sintacticos_filtrados = []
+    ya_hubo_error_grave = False
+    for err in errores_sintacticos:
+        if not ya_hubo_error_grave:
+            errores_sintacticos_filtrados.append(err)
+            if "token inesperado" in err or "estructura incompleta" in err:
+                ya_hubo_error_grave = True
+
+    errores = []
+    if lexer.errores_lexicos:
+        errores.extend(lexer.errores_lexicos)
+    if errores_sintacticos_filtrados:
+        errores.extend(errores_sintacticos_filtrados)
+    if errores_semantica:
+        errores.extend(errores_semantica)
+
+    if resultado is not None:
+        html = json_to_html(resultado, errores)
+    else:
+        html = json_to_html(None, errores)
+    return {"tokens": tokens_list, "arbol": resultado, "errores": errores, "html": html}
 
 class ModernParserApp:
     def __init__(self, root):
@@ -823,60 +890,17 @@ class ModernParserApp:
     import lexer as lexer_module
 
     def analizar(self):
-        global errores_sintacticos
-        lexer.errores_lexicos.clear()
-        errores_sintacticos.clear()
-
         texto = self.text_input.get("1.0", tk.END)
-        claves_linea = mapear_claves_a_lineas(texto) 
-        self.tokens_list = []
-
-        # PRIMERA pasada: mostrar tokens y errores léxicos
-        lexer.acumular_errores_lexicos = True
-        lexer.lexer.lineno = 1
-        lexer.lexer.input(texto)
-        for tok in lexer.lexer:
-            self.tokens_list.append((tok.type, str(tok.value), tok.lineno))
+        analisis = analizar_texto(texto)
+        self.tokens_list = analisis["tokens"]
         self.mostrar_tokens(self.tokens_list)
-
-        # SEGUNDA pasada: parser, pero SIN acumular errores léxicos
-        lexer.acumular_errores_lexicos = False
-        nuevo_lexer = lexer.lex.lex(module=lexer)
-        nuevo_lexer.lineno = 1
-        parser.input_text = texto
-        resultado = parser.parse(texto, lexer=nuevo_lexer)
-
-        # Validación semántica o búsqueda de claves inválidas
-        errores_semantica = []
-        if resultado is not None:
-            errores_semantica = validar_semantica(resultado, claves_linea)
-        else:
-            claves_validas = set(lexer.reserved.keys())
-            errores_semantica = buscar_claves_invalidas(texto, claves_validas)
-            
-# --- FILTRADO DE ERRORES SINTÁCTICOS ---
-        errores_sintacticos_filtrados = []
-        ya_hubo_error_grave = False
-        for err in errores_sintacticos:
-            if not ya_hubo_error_grave:
-                errores_sintacticos_filtrados.append(err)
-                if "token inesperado" in err or "estructura incompleta" in err:
-                    ya_hubo_error_grave = True
-
-        errores = []
-        if lexer.errores_lexicos:
-            errores.extend(lexer.errores_lexicos)
-        if errores_sintacticos_filtrados:
-            errores.extend(errores_sintacticos_filtrados)
-        if errores_semantica:
-            errores.extend(errores_semantica)
-
+        resultado = analisis["arbol"]
+        errores = analisis["errores"]
+        html = analisis["html"]
         if resultado is not None:
             bonito = pretty_print_tree(resultado[1] if isinstance(resultado, tuple) and resultado[0] == 'json' else resultado)
-            html = json_to_html(resultado, errores)
         else:
             bonito = "[NO SE PUDO PARSEAR]"
-            html = json_to_html(None, errores)
 
         # Mostrar mensaje de éxito o de error según corresponda
         if errores:
@@ -884,7 +908,7 @@ class ModernParserApp:
         else:
             self.mostrar_arbol("[OK] Análisis exitoso. No se encontraron errores.\n\n" + bonito)
         self.mostrar_html(html)
-          
+
     # Muestra el árbol sintáctico en la pestaña correspondiente
     def mostrar_arbol(self, texto):
         self.result_output.config(state='normal')
@@ -991,4 +1015,8 @@ if __name__ == "__main__":
     print_banner()     # Muestra banner institucional en consola
     root = tk.Tk()     # Crea la ventana principal de Tkinter
     app = ModernParserApp(root)  # Inicializa la app
+    # Prueba de humo del ejecutable en CI: con TPI_CERRAR_EN_MS la ventana se
+    # cierra sola, así se comprueba que parser.exe arranca sin errores.
+    if os.environ.get("TPI_CERRAR_EN_MS"):
+        root.after(int(os.environ["TPI_CERRAR_EN_MS"]), root.destroy)
     root.mainloop()    # Ejecuta el loop principal de la interfaz
