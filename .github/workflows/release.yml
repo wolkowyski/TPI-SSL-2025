@@ -1,0 +1,70 @@
+name: Release
+
+# Builds lexer.exe and parser.exe with PyInstaller and runs them on every pull
+# request. Pushing a tag such as v1.1 also publishes them in a draft release.
+on:
+  push:
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+        working-directory: src
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - run: pip install -r ../requirements-empaquetado.txt
+      - run: pyinstaller lexer.spec
+      - run: pyinstaller parser.spec
+
+      - name: lexer.exe accepts a valid file
+        run: |
+          ./dist/lexer.exe "../jsons/JSON correctos/prueba3.json" > salida.txt
+          cat salida.txt
+          grep -q "sin errores léxicos" salida.txt
+
+      - name: lexer.exe fails on a file with a lexical error
+        run: |
+          printf '{\n  "version": 1,\n  #\n}\n' > con_error.json
+          if ./dist/lexer.exe con_error.json; then exit 1; fi
+
+      - name: parser.exe opens its window and closes cleanly
+        shell: pwsh
+        run: |
+          $env:TPI_CERRAR_EN_MS = "3000"
+          $p = Start-Process .\dist\parser.exe -PassThru
+          # A one-file exe is a bootloader plus a child process: kill both on timeout
+          if (-not $p.WaitForExit(60000)) { taskkill /PID $p.Id /T /F; throw "parser.exe did not close" }
+          if ($p.ExitCode -ne 0) { throw "parser.exe exited with $($p.ExitCode)" }
+
+      - run: cd dist && sha256sum lexer.exe parser.exe > SHA256SUMS.txt && cat SHA256SUMS.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ejecutables
+          path: |
+            src/dist/lexer.exe
+            src/dist/parser.exe
+            src/dist/SHA256SUMS.txt
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: ejecutables
+          path: ejecutables
+      - uses: softprops/action-gh-release@v3
+        with:
+          draft: true
+          files: ejecutables/*
