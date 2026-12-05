@@ -1,46 +1,153 @@
-"""Runs the parser over the test cases in jsons/.
+"""Tests of the lexer, the parser, the semantic check and the HTML output.
 
-Valid files must parse without syntax errors and pass the semantic check;
-files with intentional errors must report at least one syntax error.
+They use the same entry point as the app's Analizar button
+(parser.analizar_texto), so they check what the user sees.
 """
 import glob
+import io
+import json
 import os
 import sys
 import unittest
+from contextlib import redirect_stdout
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "src"))
 
+import lexer as L  # noqa: E402
 import parser as P  # noqa: E402  (src/parser.py, not the stdlib module)
 
+VALID = os.path.join(ROOT, "tests", "datos", "equipo_valido.json")
 
-def parse(path):
+
+def read(path):
     with open(path, encoding="utf-8") as f:
-        text = f.read()
-    P.errores_sintacticos.clear()
-    tree = P.parser.parse(text, lexer=P.lexer.clone())
-    return tree, list(P.errores_sintacticos)
+        return f.read()
 
 
-class ValidFiles(unittest.TestCase):
-    def test_valid_files_parse(self):
+def analyze(text):
+    return P.analizar_texto(text)
+
+
+def of_kind(errors, kind):
+    return [e for e in errors if kind in e]
+
+
+def valid_data():
+    with open(VALID, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def as_text(data):
+    return json.dumps(data, ensure_ascii=False, indent=2)
+
+
+class GroupTestFiles(unittest.TestCase):
+    """The group's own cases in jsons/."""
+
+    def test_correct_files_have_no_lexical_or_syntax_errors(self):
         files = sorted(glob.glob(os.path.join(ROOT, "jsons", "JSON correctos", "*.json")))
         self.assertTrue(files)
         for path in files:
             with self.subTest(archivo=os.path.basename(path)):
-                tree, errors = parse(path)
-                self.assertIsNotNone(tree)
-                self.assertEqual(errors, [])
+                result = analyze(read(path))
+                self.assertIsNotNone(result["arbol"])
+                self.assertEqual(of_kind(result["errores"], "LÉXICO"), [])
+                self.assertEqual(of_kind(result["errores"], "SINTÁCTICO"), [])
 
-
-class FilesWithErrors(unittest.TestCase):
-    def test_syntax_errors_are_reported(self):
+    def test_files_with_errors_report_a_syntax_error(self):
         files = sorted(glob.glob(os.path.join(ROOT, "jsons", "JSON test con errores", "*.json")))
         self.assertTrue(files)
         for path in files:
             with self.subTest(archivo=os.path.basename(path)):
-                _, errors = parse(path)
-                self.assertGreater(len(errors), 0)
+                self.assertGreater(len(of_kind(analyze(read(path))["errores"], "SINTÁCTICO")), 0)
+
+    def test_html_is_generated_for_every_file(self):
+        # prueba2.json has "direccion" as plain text: building the HTML used to
+        # raise AttributeError, so the app showed nothing.
+        for path in sorted(glob.glob(os.path.join(ROOT, "jsons", "*", "*.json"))):
+            with self.subTest(archivo=os.path.basename(path)):
+                html = analyze(read(path))["html"]
+                self.assertTrue(html.startswith("<html>"))
+                self.assertTrue(html.endswith("</html>"))
+
+
+class ValidDocument(unittest.TestCase):
+    def test_valid_document_has_no_errors(self):
+        result = analyze(read(VALID))
+        self.assertEqual(result["errores"], [])
+        self.assertIsNotNone(result["arbol"])
+
+    def test_html_shows_the_team_and_its_projects(self):
+        html = analyze(read(VALID))["html"]
+        self.assertIn("The Parsing Dead", html)
+        self.assertIn("Analizador JSON", html)
+        self.assertIn("Integrante 1", html)
+        self.assertNotIn("Errores detectados", html)
+
+    def test_text_direccion_is_shown_and_reported(self):
+        data = valid_data()
+        data["equipos"][0]["dirección"] = "French 414"
+        result = analyze(as_text(data))
+        self.assertIn("French 414", result["html"])
+        self.assertTrue(of_kind(result["errores"], "SEMÁNTICO"))
+
+
+class SemanticErrors(unittest.TestCase):
+    def assert_semantic(self, data, fragment):
+        errors = of_kind(analyze(as_text(data))["errores"], "SEMÁNTICO")
+        self.assertTrue(any(fragment in e for e in errors), errors)
+
+    def test_missing_required_key(self):
+        data = valid_data()
+        del data["equipos"][0]["carrera"]
+        self.assert_semantic(data, "Falta la clave obligatoria 'carrera'")
+
+    def test_key_out_of_order(self):
+        data = valid_data()
+        integrante = data["equipos"][0]["integrantes"][0]
+        data["equipos"][0]["integrantes"][0] = {"cargo": integrante.pop("cargo"), **integrante}
+        self.assert_semantic(data, "orden de las claves en equipos[0].integrantes[0]")
+
+    def test_cargo_outside_the_allowed_values(self):
+        data = valid_data()
+        data["equipos"][0]["integrantes"][0]["cargo"] = "Astronauta"
+        self.assert_semantic(data, "el valor de 'cargo' debe ser uno de")
+
+    def test_edad_must_be_an_integer(self):
+        data = valid_data()
+        data["equipos"][0]["integrantes"][0]["edad"] = 20.5
+        self.assert_semantic(data, "'edad' debe ser un entero")
+
+    def test_invalid_key_is_reported_when_the_file_does_not_parse(self):
+        text = '{\n  "equipos": [\n    {\n      "clave_rara": 1,\n'
+        errors = of_kind(analyze(text)["errores"], "clave inválida")
+        self.assertTrue(any("'clave_rara'" in e and "línea 4" in e for e in errors), errors)
+
+
+class Lexer(unittest.TestCase):
+    def test_domain_tokens(self):
+        tokens, errors = L.tokenizar(
+            '{"email": "a@b.com", "link": "https://utn.edu.ar", "fecha_inicio": "2025-07-05",'
+            ' "estado": "Done", "cargo": "Developer", "salario": 10.5, "activo": true}'
+        )
+        self.assertEqual(errors, [])
+        types = [t[0] for t in tokens]
+        for expected in ("EMAIL", "URL", "DATE", "DONE", "DEVELOPER", "FLOAT", "BOOL"):
+            self.assertIn(expected, types)
+
+    def test_unexpected_character_reports_line_and_column(self):
+        _, errors = L.tokenizar('{\n  "version": 1,\n  #\n}')
+        self.assertEqual(errors, ["[ERROR LÉXICO] Línea 3, Columna 3: carácter inesperado '#'"])
+
+    def test_console_version_returns_an_exit_code(self):
+        output = io.StringIO()
+        with redirect_stdout(output):
+            ok = L.main([os.path.join(ROOT, "jsons", "JSON correctos", "prueba1.json")])
+            with_errors = L.main([os.path.join(ROOT, "jsons", "JSON test con errores", "prueba 2 (error sintaxis).json")])
+            missing = L.main([os.path.join(ROOT, "no-existe.json")])
+        self.assertEqual((ok, with_errors, missing), (0, 1, 2))
+        self.assertIn("23 tokens, sin errores léxicos", output.getvalue())
 
 
 if __name__ == "__main__":
