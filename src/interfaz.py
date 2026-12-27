@@ -4,8 +4,9 @@
 # Solo muestra resultados: el análisis lo hace la función que recibe la ventana.
 
 import csv               # Para exportar tokens a CSV
-import os                # Para leer una variable de entorno
+import os                # Para las variables de entorno
 import pathlib           # Para la dirección del archivo de la vista previa
+import sys               # Para saber si es un ejecutable
 import tempfile          # Para archivos temporales (vista previa HTML)
 import tkinter as tk     # Para la interfaz gráfica
 import webbrowser        # Para abrir la vista previa HTML en el navegador
@@ -310,6 +311,13 @@ class ModernParserApp:
         webbrowser.open(pathlib.Path(temp_path).as_uri())
 
 def iniciar(analizar_texto):
+    # El ejecutable de Linux trae sus bibliotecas: el navegador de la vista
+    # previa tiene que abrir con las del sistema
+    if getattr(sys, "frozen", False):
+        original = os.environ.pop("LD_LIBRARY_PATH_ORIG", None)
+        os.environ.pop("LD_LIBRARY_PATH", None)
+        if original:
+            os.environ["LD_LIBRARY_PATH"] = original
     root = tk.Tk()     # Crea la ventana principal de Tkinter
     ModernParserApp(root, analizar_texto)  # Inicializa la app
     # Prueba de humo del ejecutable en CI: con TPI_CERRAR_EN_MS la ventana se
