@@ -179,7 +179,7 @@ special_values = {
 tokens = [
     'LBRACE', 'RBRACE', 'LBRACKET', 'RBRACKET', 'COLON', 'COMMA',
     'STRING', 'INTEGER', 'FLOAT', 'BOOL', 'NULL', 'DATE', 'URL', 'EMAIL',
-    'INVALID_KEY', 'UNCLOSED_STRING'
+    'UNCLOSED_STRING'
 ] + list(set(reserved.values())) + list(set(special_values.values()))
 
 
