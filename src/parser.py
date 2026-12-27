@@ -31,7 +31,8 @@ def p_elementos(p):
     if len(p) == 2:
         p[0] = [p[1]] # Un solo par
     else:
-        p[0] = p[1] + [p[3]] # Lista de pares
+        p[1].append(p[3]) # Lista de pares
+        p[0] = p[1]
 
 # Un par es una clave seguida de dos puntos y un valor
 def p_par(p):
@@ -125,7 +126,8 @@ def p_valores(p):
     if len(p) == 2:
         p[0] = [p[1]]
     else:
-        p[0] = p[1] + [p[3]]
+        p[1].append(p[3])
+        p[0] = p[1]
 
 # Manejo de errores sintácticos: muestra mensajes claros y ayuda a detectar errores comunes
 def p_error(p):

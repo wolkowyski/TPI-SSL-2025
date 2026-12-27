@@ -78,10 +78,12 @@ ESTADOS = ["to do", "in progress", "canceled", "done", "on hold"]
 
 def buscar_claves_invalidas(texto, claves_validas):
     errores = []
+    linea, contado = 1, 0  # Línea del texto, contada hasta esa posición
     # Busca todas las claves tipo "algo": en el texto
     for match in re.finditer(r'"([^"]+)"\s*:', texto):
         clave = match.group(1)
-        linea = texto[:match.start()].count('\n') + 1
+        linea += texto.count('\n', contado, match.start())
+        contado = match.start()
         if clave not in claves_validas:
             errores.append(f"[ERROR SEMÁNTICO] en la línea {linea}, clave inválida o mal escrita: '{clave}'")
     return errores
