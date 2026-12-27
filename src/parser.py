@@ -213,6 +213,7 @@ def resultado_del_arbol(arbol, texto, errores):
 
 if __name__ == "__main__":
     from interfaz import iniciar
+    lexer.usar_utf8()
     lexer.print_ascii_art()  # Muestra arte ASCII en consola
     lexer.print_banner()     # Muestra banner institucional en consola
     iniciar(analizar_texto)  # Abre la ventana

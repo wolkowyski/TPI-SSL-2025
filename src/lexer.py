@@ -399,6 +399,13 @@ def menu_consola():
             print_warning("Opción no válida.")
 
 
+def usar_utf8():
+    """Los recuadros del banner no existen en la codificación que usa Windows al redirigir la salida."""
+    for flujo in (sys.stdout, sys.stderr):
+        if flujo:  # parser.exe no tiene consola
+            flujo.reconfigure(encoding="utf-8")
+
+
 def main(argumentos):
     """``lexer.py archivo.json`` muestra los tokens del archivo; sin argumentos abre el menú."""
     if argumentos:
@@ -418,6 +425,5 @@ def main(argumentos):
 
 
 if __name__ == "__main__":
-    for flujo in (sys.stdout, sys.stderr):
-        flujo.reconfigure(encoding="utf-8")
+    usar_utf8()
     sys.exit(main(sys.argv[1:]))
