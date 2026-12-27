@@ -4,11 +4,13 @@
 # Solo muestra resultados: el análisis lo hace la función que recibe la ventana.
 
 import csv               # Para exportar tokens a CSV
-import os                # Para manejo de rutas de archivos
+import os                # Para leer una variable de entorno
+import pathlib           # Para la dirección del archivo de la vista previa
 import tempfile          # Para archivos temporales (vista previa HTML)
 import tkinter as tk     # Para la interfaz gráfica
 import webbrowser        # Para abrir la vista previa HTML en el navegador
 from tkinter import ttk, filedialog, scrolledtext, messagebox  # Widgets de Tkinter para la UI
+from lexer import leer_archivo  # Para abrir un .json igual que la versión de consola
 
 # =========================
 # TEMAS Y COLORES PARA LA INTERFAZ
@@ -22,6 +24,11 @@ THEMES = {
         "btn_hover": "#1565c0", # Color de los botones al pasar el mouse
         "tab_bg": "white",    # Fondo de las pestañas
         "tab_fg": "#222831",  # Texto de las pestañas
+        "tab_sel": "#d9d9d9", # Pestaña elegida y encabezado de la tabla
+        "tab_hover": "#ececec", # Encabezado de la tabla al pasar el mouse
+        "row": "#e3e3e3",     # Filas impares de la tabla
+        "panel": "#f0f0f0",   # Fondo de la entrada, los botones y las pestañas
+        "panel_fg": "black",  # Texto sobre ese fondo y en la tabla
         "entry_bg": "white",  # Fondo de la entrada de texto
         "entry_fg": "#222831" # Texto de la entrada de texto
     },
@@ -32,6 +39,11 @@ THEMES = {
         "btn_hover": "#283593", # Botón hover en modo oscuro
         "tab_bg": "#2c313c",  # Fondo de pestañas en modo oscuro
         "tab_fg": "#f5f6fa",  # Texto de pestañas en modo oscuro
+        "tab_sel": "#3a404d", # Pestaña elegida y encabezado de la tabla en modo oscuro
+        "tab_hover": "#4a5162", # Encabezado de la tabla al pasar el mouse en modo oscuro
+        "row": "#23272f",     # Filas impares de la tabla en modo oscuro
+        "panel": "#23272f",   # Fondo de la entrada, los botones y las pestañas en modo oscuro
+        "panel_fg": "#f5f6fa", # Texto sobre ese fondo y en la tabla en modo oscuro
         "entry_bg": "#23272f",# Fondo de entrada en modo oscuro
         "entry_fg": "#f5f6fa" # Texto de entrada en modo oscuro
     }
@@ -53,8 +65,12 @@ class ModernParserApp:
     def setup_ui(self):
         # Configuración de la ventana principal
         self.root.title("Analizador JSON - The Parsing Dead")
-        self.root.geometry("1100x800")
-        self.root.configure(bg=THEMES[self.theme]["bg"])
+        # Si la pantalla es más chica, se achica con ella: son 80 píxeles de
+        # título, menú y barra de tareas
+        ancho = min(1100, self.root.winfo_screenwidth())
+        alto = min(800, self.root.winfo_screenheight() - 80)
+        entra = (ancho, alto) == (1100, 800)
+        self.root.geometry(f"{ancho}x{alto}" + ("" if entra else "+0+0"))
 
         # Menú para cambiar el tema (claro/oscuro)
         menubar = tk.Menu(self.root)
@@ -65,28 +81,23 @@ class ModernParserApp:
         self.root.config(menu=menubar)
 
         # --- TÍTULO, SUBTÍTULO Y LEYENDA TPI ---
-        title_frame = tk.Frame(self.root, bg=THEMES[self.theme]["bg"])
+        title_frame = tk.Frame(self.root)
         title_frame.pack(pady=(10, 0))
 
-        title = tk.Label(title_frame, text="🧩 Analizador JSON", font=("Segoe UI", 22, "bold"), bg=THEMES[self.theme]["bg"], fg=THEMES[self.theme]["fg"])
+        title = tk.Label(title_frame, text="🧩 Analizador JSON", font=("Segoe UI", 22, "bold"))
         title.pack(anchor="w")
-        subtitle = tk.Label(title_frame, text="Sintaxis y Semántica de los Lenguajes", font=("Segoe UI", 13), bg=THEMES[self.theme]["bg"], fg=THEMES[self.theme]["fg"])
+        subtitle = tk.Label(title_frame, text="Sintaxis y Semántica de los Lenguajes", font=("Segoe UI", 13))
         subtitle.pack(anchor="center", pady=(0, 0), fill="x")
 
-        grupo_label = tk.Label(
-            title_frame,
-            text="The Parsing Dead",
-            font=("Segoe UI", 16, "bold", "italic"),
-            bg=THEMES[self.theme]["bg"],
-            fg="#1976d2"
-        )
+        grupo_label = tk.Label(title_frame, text="The Parsing Dead", font=("Segoe UI", 16, "bold", "italic"), fg="#1976d2")
         grupo_label.pack(anchor="center", pady=(5, 15), fill="x")
 
         # Entrada de texto para el JSON
         entry_frame = tk.Frame(self.root)
         entry_frame.pack(pady=5, fill="x", padx=20)
-        tk.Label(entry_frame, text="Entrada JSON:", font=("Segoe UI", 11, "bold")).pack(anchor="w")
-        self.text_input = scrolledtext.ScrolledText(entry_frame, width=120, height=10, font=("Consolas", 11))
+        self.entry_label = tk.Label(entry_frame, text="Entrada JSON:", font=("Segoe UI", 11, "bold"))
+        self.entry_label.pack(anchor="w")
+        self.text_input = scrolledtext.ScrolledText(entry_frame, width=120, height=10 if alto >= 640 else 4, font=("Consolas", 11))
         self.text_input.pack(fill="x", pady=5)
 
         # Botones principales (analizar, limpiar, cargar archivo, exportar HTML)
@@ -140,13 +151,22 @@ class ModernParserApp:
         self.html_output.pack(fill="both", expand=1, padx=10, pady=10)
         self.notebook.add(self.tab_html, text="🖥️ HTML Generado")
 
+        # Lo que cambia de color con el tema, además de los textos y los botones
+        self.titulos = [title, subtitle]
+        self.fondos = [self.root, title_frame, title, subtitle, grupo_label]
+        self.paneles = [entry_frame, self.entry_label, btn_frame, self.tab_arbol, self.tab_tokens, self.tab_html]
+        self.paneles += [texto.frame for texto in (self.text_input, self.result_output, self.html_output)]
+
     # Aplica el tema visual seleccionado a todos los widgets
     def apply_theme(self):
         t = THEMES[self.theme]
-        self.root.configure(bg=t["bg"])
-        for widget in self.root.winfo_children():
-            if isinstance(widget, tk.Label):
-                widget.configure(bg=t["bg"], fg=t["fg"])
+        for widget in self.fondos:
+            widget.configure(bg=t["bg"])
+        for widget in self.titulos:
+            widget.configure(fg=t["fg"])
+        for widget in self.paneles:
+            widget.configure(bg=t["panel"])
+        self.entry_label.configure(fg=t["panel_fg"])
         # Entrada
         self.text_input.configure(bg=t["entry_bg"], fg=t["entry_fg"], insertbackground=t["fg"])
         # Botones
@@ -157,12 +177,16 @@ class ModernParserApp:
         style.theme_use('default')
         style.configure('TNotebook', background=t["bg"])
         style.configure('TNotebook.Tab', background=t["tab_bg"], foreground=t["tab_fg"], font=("Segoe UI", 11, "bold"))
+        style.map('TNotebook.Tab', background=[("selected", t["tab_sel"])])
+        style.configure('Treeview', background=t["tab_bg"], fieldbackground=t["tab_bg"], foreground=t["panel_fg"])
+        style.configure('Treeview.Heading', background=t["tab_sel"], foreground=t["panel_fg"])
+        style.map('Treeview.Heading', background=[("active", t["tab_hover"])])
         # Salidas
         self.result_output.configure(bg=t["tab_bg"], fg=t["tab_fg"], insertbackground=t["tab_fg"])
         self.html_output.configure(bg=t["tab_bg"], fg=t["tab_fg"], insertbackground=t["tab_fg"])
         # Tokens
         self.tokens_tree.tag_configure('evenrow', background=t["tab_bg"])
-        self.tokens_tree.tag_configure('oddrow', background="#e3e3e3" if self.theme == "claro" else "#23272f")
+        self.tokens_tree.tag_configure('oddrow', background=t["row"])
 
     # Cambia el tema (claro/oscuro)
     def set_theme(self, theme):
@@ -197,8 +221,7 @@ class ModernParserApp:
 
     # Muestra la lista de tokens en la pestaña correspondiente
     def mostrar_tokens(self, tokens):
-        for row in self.tokens_tree.get_children():
-            self.tokens_tree.delete(row)
+        self.tokens_tree.delete(*self.tokens_tree.get_children())
         for i, (tipo, valor, linea) in enumerate(tokens):
             tag = 'evenrow' if i % 2 == 0 else 'oddrow'
             self.tokens_tree.insert("", "end", values=(tipo, valor, linea), tags=(tag,))
@@ -222,8 +245,7 @@ class ModernParserApp:
         file_path = filedialog.askopenfilename(filetypes=[("JSON files", "*.json")])
         if file_path:
             try:
-                with open(file_path, encoding="utf-8") as f:
-                    data = f.read()
+                data = leer_archivo(file_path)
                 self.text_input.delete("1.0", tk.END)
                 self.text_input.insert(tk.END, data)
             except Exception as e:
@@ -232,6 +254,9 @@ class ModernParserApp:
     # Exporta el HTML generado a un archivo .html
     def exportar_html(self):
         html = self.html_output.get("1.0", tk.END)
+        if not html.strip():
+            messagebox.showwarning("Sin datos", "No hay HTML para exportar.")
+            return
         file_path = filedialog.asksaveasfilename(defaultextension=".html", filetypes=[("HTML files", "*.html")])
         if file_path:
             try:
@@ -282,7 +307,7 @@ class ModernParserApp:
         with tempfile.NamedTemporaryFile("w", delete=False, suffix=".html", encoding="utf-8") as f:
             f.write(html)
             temp_path = f.name
-        webbrowser.open(f"file://{os.path.abspath(temp_path)}")
+        webbrowser.open(pathlib.Path(temp_path).as_uri())
 
 def iniciar(analizar_texto):
     root = tk.Tk()     # Crea la ventana principal de Tkinter

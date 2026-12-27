@@ -10,6 +10,7 @@ import os
 import re
 import sys
 import tempfile
+import tkinter as tk
 import unittest
 from contextlib import redirect_stdout
 from unittest import mock
@@ -17,6 +18,7 @@ from unittest import mock
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "src"))
 
+import interfaz  # noqa: E402
 import lexer as L  # noqa: E402
 import parser as P  # noqa: E402  (src/parser.py, not the stdlib module)
 
@@ -295,6 +297,99 @@ class Lexer(unittest.TestCase):
             missing = L.main([os.path.join(ROOT, "no-existe.json")])
         self.assertEqual((ok, with_errors, missing), (0, 1, 2))
         self.assertIn("23 tokens, sin errores léxicos", output.getvalue())
+
+
+def contrast(a, b):
+    """Contrast ratio of two colors (WCAG): 4.5 is the least for a text, 3 for a big one."""
+    def luminance(color):
+        channels = [c / 65535 for c in color]
+        r, g, b = [c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in channels]
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b
+    light, dark = sorted((luminance(a), luminance(b)), reverse=True)
+    return (light + 0.05) / (dark + 0.05)
+
+
+class Window(unittest.TestCase):
+    def setUp(self):
+        try:
+            self.root = tk.Tk()
+        except tk.TclError as error:
+            self.skipTest(f"no screen: {error}")
+        self.addCleanup(self.root.destroy)
+        self.root.withdraw()
+        self.app = interfaz.ModernParserApp(self.root, P.analizar_texto)
+
+    def shown(self, widget):
+        return widget.get("1.0", "end-1c")
+
+    def analyze(self, text):
+        self.app.text_input.insert("1.0", text)
+        self.app.analyze_btn.invoke()
+
+    def test_analyze_and_clear(self):
+        self.analyze(read(VALID))
+        self.assertTrue(self.shown(self.app.result_output).startswith("[OK] Análisis exitoso."))
+        self.assertEqual(self.app.tokens_tree.item(self.app.tokens_tree.get_children()[1])["values"], ["EQUIPOS", "equipos", 2])
+        self.app.clear_btn.invoke()
+        for widget in (self.app.text_input, self.app.result_output, self.app.html_output):
+            self.assertEqual(self.shown(widget), "")
+        self.assertEqual(self.app.tokens_tree.get_children(), ())
+        self.analyze('{"equipos": [5]}')
+        self.assertEqual(self.shown(self.app.result_output), "[ERRORES ENCONTRADOS]\n[SEMÁNTICO] equipos[0] debe ser un objeto")
+
+    def test_load_and_export(self):
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(interfaz, "messagebox"), \
+                mock.patch.object(interfaz, "filedialog") as dialog:
+            path = os.path.join(folder, "archivo")
+            with open(path, "w", encoding="utf-8-sig") as f:
+                f.write(read(VALID))
+            dialog.askopenfilename.return_value = dialog.asksaveasfilename.return_value = path
+            self.app.file_btn.invoke()
+            self.assertEqual(self.shown(self.app.text_input), read(VALID))
+            self.app.analyze_btn.invoke()
+            for button, start in ((self.app.export_btn, "<html>"), (self.app.export_tree_btn, "[OK]"),
+                                  (self.app.export_tokens_btn, "Tipo de Token,Valor,Línea")):
+                button.invoke()
+                self.assertTrue(read(path).startswith(start))
+
+    def test_nothing_to_export(self):
+        with mock.patch.object(interfaz, "messagebox") as message, mock.patch.object(interfaz, "filedialog") as dialog:
+            for button in (self.app.export_btn, self.app.export_tree_btn, self.app.export_tokens_btn, self.app.preview_html_btn):
+                button.invoke()
+        self.assertEqual(message.showwarning.call_count, 4)
+        dialog.asksaveasfilename.assert_not_called()
+
+    def test_every_text_can_be_read_in_both_themes(self):
+        style = interfaz.ttk.Style()
+        for theme in interfaz.THEMES:
+            self.app.set_theme(theme)
+            tab, table = "TNotebook.Tab", "Treeview.Heading"
+            pairs = [(style.lookup(name, "foreground"), style.lookup(name, "background", state))
+                     for name, state in ((tab, []), (tab, ["selected"]), (table, []), (table, ["active"]), ("Treeview", []))]
+            pairs += [(style.lookup("Treeview", "foreground"), self.app.tokens_tree.tag_configure(row, "background")) for row in ("evenrow", "oddrow")]
+            pending = [self.root]
+            while pending:
+                widget = pending.pop()
+                pending += widget.winfo_children()
+                if isinstance(widget, (tk.Label, tk.Button, tk.Text)):
+                    pairs.append((widget["fg"], widget["bg"]))
+            for text, background in pairs:
+                with self.subTest(tema=theme, texto=str(text), fondo=str(background)):
+                    # The blue of the group's name is on a big text
+                    least = 3 if str(text) == "#1976d2" else 4.5
+                    self.assertGreaterEqual(contrast(self.root.winfo_rgb(text), self.root.winfo_rgb(background)), least)
+
+    def test_window_fits_in_a_small_screen(self):
+        for width, height in ((1366, 768), (1280, 720), (1024, 600)):
+            with self.subTest(pantalla=(width, height)), mock.patch.object(tk.Misc, "winfo_screenwidth", return_value=width), \
+                    mock.patch.object(tk.Misc, "winfo_screenheight", return_value=height):
+                root = tk.Toplevel(self.root)
+                interfaz.ModernParserApp(root, P.analizar_texto)
+                root.update_idletasks()
+                size, x, y = root.geometry().split("+")
+                self.assertLessEqual(int(size.split("x")[0]), width)
+                self.assertLess(int(size.split("x")[1]), height - 60)
+                root.destroy()
 
 
 if __name__ == "__main__":
