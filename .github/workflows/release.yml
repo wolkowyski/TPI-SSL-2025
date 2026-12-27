@@ -32,6 +32,17 @@ jobs:
         with:
           python-version: "3.14"
       - run: pip install -r requirements-empaquetado.txt
+      # The window has emojis. The libXft of Ubuntu 22.04 (2.3.4) breaks the memory when it draws one in color, and the
+      # program closed on every system with Noto Color Emoji, which is the usual one.
+      - name: A libXft that can draw emojis in color
+        if: matrix.system == 'linux'
+        working-directory: ${{ runner.temp }}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libxft-dev > /dev/null
+          curl -sSfLO https://www.x.org/releases/individual/lib/libXft-2.3.8.tar.xz
+          echo "5e8c3c4bc2d4c0a40aef6b4b38ed2fb74301640da29f6528154b5009b1c6dd49  libXft-2.3.8.tar.xz" | sha256sum -c
+          tar xf libXft-2.3.8.tar.xz && cd libXft-2.3.8
+          ./configure --prefix=/usr/local --disable-static > /dev/null && make -s -j4 && sudo make -s install && sudo ldconfig
       - run: python empaquetar.py
 
       - name: lexer accepts a valid file and fails on a lexical error
@@ -56,7 +67,7 @@ jobs:
         if: matrix.system == 'linux'
         run: |
           docker run --init --rm -v "$PWD/dist/analizador-json-linux-x64:/program:ro" debian:12-slim sh -c '
-            apt-get update -qq && apt-get install -y -qq --no-install-recommends xvfb x11-utils > /dev/null
+            apt-get update -qq && apt-get install -y -qq --no-install-recommends xvfb x11-utils fonts-noto-color-emoji > /dev/null
             ! command -v python3 || exit 1
             Xvfb :9 & sleep 1; export DISPLAY=:9
             TPI_CERRAR_EN_MS=8000 /program/parser & sleep 5

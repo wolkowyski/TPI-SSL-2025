@@ -151,20 +151,20 @@ Cada pedazo del texto, con su tipo y su línea. `https://frre.cvg.utn.edu.ar` es
 
 ### ¿Y sin la ventana?
 
-<img src="docs/img/table.webp" alt="lexer en una consola: los tokens de un archivo con su línea, y al final un carácter inesperado en la línea 9, columna 28" width="100%">
+<img src="docs/img/table.webp" alt="lexer en una consola: los tokens de un archivo con su línea, y al final un carácter inesperado en la línea 9, columna 28" width="620">
 
 `lexer` hace solo el primer paso, en una consola. Termina con código 0 si no hay errores léxicos, 1 si los hay y 2 si no pudo leer el archivo, así que un script lo puede usar. Sin un archivo, abre un menú para elegir uno o escribir el texto a mano.
 
 <details>
 <summary><b>Su menú</b></summary>
 
-<img src="docs/img/menu.webp" alt="Bienvenida de lexer: una calavera hecha con letras, los nombres del grupo y un menú con tres opciones" width="100%">
+<img src="docs/img/menu.webp" alt="Bienvenida de lexer: una calavera hecha con letras, los nombres del grupo y un menú con tres opciones" width="620">
 
 </details>
 
 ### Y además
 
-<table><tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/report-dark.svg"><img src="docs/img/icons/report-light.svg" alt="" width="22" align="absmiddle"></picture> &nbsp;<b>Guardarlo</b></td><td>El árbol como texto, los tokens como CSV y la página como HTML.</td></tr><tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/themes-dark.svg"><img src="docs/img/icons/themes-light.svg" alt="" width="22" align="absmiddle"></picture> &nbsp;<b>Claro&nbsp;u&nbsp;oscuro</b></td><td>En el menú **Tema**. Las imágenes de esta página siguen el tema que usás en GitHub.</td></tr><tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/keys-dark.svg"><img src="docs/img/icons/keys-light.svg" alt="" width="22" align="absmiddle"></picture> &nbsp;<b>Con&nbsp;el&nbsp;teclado</b></td><td><code>Ctrl+Tab</code> sale del texto y pasa a los botones, <code>Espacio</code> los aprieta y las flechas cambian la pestaña.</td></tr><tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/shield-dark.svg"><img src="docs/img/icons/shield-light.svg" alt="" width="22" align="absmiddle"></picture> &nbsp;<b>Una&nbsp;página&nbsp;segura</b></td><td>Los valores del archivo se muestran como texto: un <code><script></code> escrito en el JSON no se ejecuta.</td></tr></table>
+<table><tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/report-dark.svg"><img src="docs/img/icons/report-light.svg" alt="" width="22" align="absmiddle"></picture> &nbsp;<b>Guardarlo</b></td><td>El árbol como texto, los tokens como CSV y la página como HTML.</td></tr><tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/themes-dark.svg"><img src="docs/img/icons/themes-light.svg" alt="" width="22" align="absmiddle"></picture> &nbsp;<b>Claro&nbsp;u&nbsp;oscuro</b></td><td>En el menú <code>Tema</code>. Las imágenes de esta página siguen el tema que usás en GitHub.</td></tr><tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/keys-dark.svg"><img src="docs/img/icons/keys-light.svg" alt="" width="22" align="absmiddle"></picture> &nbsp;<b>Con&nbsp;el&nbsp;teclado</b></td><td><code>Ctrl+Tab</code> sale del texto y pasa a los botones, <code>Espacio</code> los aprieta y las flechas cambian la pestaña.</td></tr><tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/shield-dark.svg"><img src="docs/img/icons/shield-light.svg" alt="" width="22" align="absmiddle"></picture> &nbsp;<b>Una&nbsp;página&nbsp;segura</b></td><td>Los valores del archivo se muestran como texto: un <code><script></code> escrito en el JSON no se ejecuta.</td></tr></table>
 
 ## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/notes-dark.svg"><img src="docs/img/icons/notes-light.svg" alt="" width="26" align="absmiddle"></picture> El documento
 
@@ -178,21 +178,23 @@ Cada pedazo del texto, con su tipo y su línea. `https://frre.cvg.utn.edu.ar` es
       "asignatura": "Sintaxis y Semántica de los Lenguajes",
       "universidad_regional": "UTN FRRe",
       "alianza_equipo": "Code Avengers",
-      "integrantes": [ … ],
-      "proyectos": [ … ]
+      "integrantes": [],
+      "proyectos": []
     }
   ],
   "version": "1.0.0"
 }
 ```
 
-| Objeto | Claves, en este orden | Opcionales |
-|---|---|---|
-| Equipo | `nombre_equipo`, `identidad_equipo`, `dirección`, `link`, `carrera`, `asignatura`, `universidad_regional`, `alianza_equipo`, `integrantes`, `proyectos` | `dirección`, `link` |
-| Integrante | `nombre`, `edad`, `cargo`, `foto`, `email`, `habilidades`, `salario`, `activo` | `edad` |
-| Proyecto | `nombre`, `estado`, `resumen`, `tareas`, `fecha_inicio`, `fecha_fin`, `video`, `conclusion` | las dos fechas |
-| Tarea | `nombre`, `estado`, `resumen` en cualquier orden, y después `fecha_inicio`, `fecha_fin` | las dos fechas |
-| `dirección` | `calle`, `ciudad`, `país` en cualquier orden | `país` |
+| Objeto | Claves, en este orden |
+|---|---|
+| Equipo | `nombre_equipo` `identidad_equipo` `dirección`? `link`? `carrera` `asignatura` `universidad_regional` `alianza_equipo` `integrantes` `proyectos` |
+| `dirección` | `calle` `ciudad` `país`?, en cualquier orden |
+| Integrante | `nombre` `edad`? `cargo` `foto` `email` `habilidades` `salario` `activo` |
+| Proyecto | `nombre` `estado` `resumen` `tareas` `fecha_inicio`? `fecha_fin`? `video` `conclusion` |
+| Tarea | `nombre` `estado` `resumen`, en cualquier orden, y después `fecha_inicio`? `fecha_fin`? |
+
+Las que tienen un signo de pregunta pueden faltar o ser `null`. También `version` y `firma_digital`, al final del documento.
 
 - **`cargo`** es uno de `Product Analyst`, `Project Manager`, `UX designer`, `Marketing`, `Developer`, `Devops` o `DB admin`.
 - **`estado`** es uno de `To do`, `In progress`, `Canceled`, `Done` u `On hold`.

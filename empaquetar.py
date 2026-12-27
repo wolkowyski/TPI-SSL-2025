@@ -28,6 +28,11 @@ EJEMPLOS = {
     "tests/datos/equipo_valido.json": "equipo_valido.json",
     "jsons/JSON test con errores/prueba 1 (error sintaxis).json": "falta_una_coma.json",
 }
+PAQUETES_DE_LINUX = (
+    "libtcl8.6", "libtk8.6", "libx11-6", "libxau6", "libxdmcp6", "libxext6", "libxft2", "libxrender1", "libxss1",
+    "libfontconfig1", "libfreetype6", "libpng16-16", "libexpat1", "libbrotli1", "libbsd0", "libmd0", "libbz2-1.0",
+    "libffi8", "liblzma5", "libssl3", "libuuid1", "libzstd1", "zlib1g",
+)
 LEEME = f"""ANALIZADOR JSON - THE PARSING DEAD
 Trabajo Práctico Integrador de Sintaxis y Semántica de los Lenguajes, UTN FRRe 2025
 
@@ -58,10 +63,12 @@ def terceros():
     ]
     colorama = next(f for f in metadata.files("colorama") if f.name.startswith("LICENSE"))
     partes.append(("colorama " + metadata.version("colorama"), colorama.locate().read_text(encoding="utf-8")))
-    # En Windows, la de Tcl/Tk ya está dentro de la de Python
-    for biblioteca in () if WINDOWS else ("tcl8.6", "tk8.6"):
-        texto = Path(f"/usr/share/doc/lib{biblioteca}/copyright")
-        partes.append((biblioteca, texto.read_text(encoding="utf-8")))
+    # En Windows, la de Tcl/Tk ya está dentro de la de Python. En Linux se suman
+    # las bibliotecas del sistema que PyInstaller copia
+    for paquete in () if WINDOWS else PAQUETES_DE_LINUX:
+        texto = Path(f"/usr/share/doc/{paquete}/copyright")
+        if texto.is_file():
+            partes.append((paquete, texto.read_text(encoding="utf-8")))
     linea = "=" * 78
     return "\n\n".join(f"{linea}\n{titulo}\n{linea}\n\n{texto.strip()}" for titulo, texto in partes) + "\n"
 

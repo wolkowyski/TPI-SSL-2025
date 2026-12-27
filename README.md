@@ -151,20 +151,20 @@ Each piece of the text, with its type and its line. `https://frre.cvg.utn.edu.ar
 
 ### And without the window?
 
-<img src="docs/img/table.webp" alt="lexer in a console: the tokens of a file with their line, and at the end an unexpected character on line 9, column 28" width="100%">
+<img src="docs/img/table.webp" alt="lexer in a console: the tokens of a file with their line, and at the end an unexpected character on line 9, column 28" width="620">
 
 `lexer` does only the first step, in a console. It ends with code 0 if there are no lexical errors, 1 if there are and 2 if it could not read the file, so a script can use it. Without a file, it opens a menu to choose one or to write the text by hand.
 
 <details>
 <summary><b>Its menu</b></summary>
 
-<img src="docs/img/menu.webp" alt="Welcome of lexer: a skull made of letters, the names of the group and a menu with three options" width="100%">
+<img src="docs/img/menu.webp" alt="Welcome of lexer: a skull made of letters, the names of the group and a menu with three options" width="620">
 
 </details>
 
 ### And also
 
-<table><tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/report-dark.svg"><img src="docs/img/icons/report-light.svg" alt="" width="22" align="absmiddle"></picture> &nbsp;<b>Save&nbsp;it</b></td><td>The tree as text, the tokens as CSV and the page as HTML.</td></tr><tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/themes-dark.svg"><img src="docs/img/icons/themes-light.svg" alt="" width="22" align="absmiddle"></picture> &nbsp;<b>Light&nbsp;or&nbsp;dark</b></td><td>In the menu **Tema**. The pictures of this page follow the theme that you use on GitHub.</td></tr><tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/keys-dark.svg"><img src="docs/img/icons/keys-light.svg" alt="" width="22" align="absmiddle"></picture> &nbsp;<b>With&nbsp;the&nbsp;keyboard</b></td><td><code>Ctrl+Tab</code> leaves the text and goes on to the buttons, <code>Space</code> presses them and the arrows change the tab.</td></tr><tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/shield-dark.svg"><img src="docs/img/icons/shield-light.svg" alt="" width="22" align="absmiddle"></picture> &nbsp;<b>A&nbsp;safe&nbsp;page</b></td><td>The values of the file are shown as text: a <code><script></code> written in the JSON does not run.</td></tr></table>
+<table><tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/report-dark.svg"><img src="docs/img/icons/report-light.svg" alt="" width="22" align="absmiddle"></picture> &nbsp;<b>Save&nbsp;it</b></td><td>The tree as text, the tokens as CSV and the page as HTML.</td></tr><tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/themes-dark.svg"><img src="docs/img/icons/themes-light.svg" alt="" width="22" align="absmiddle"></picture> &nbsp;<b>Light&nbsp;or&nbsp;dark</b></td><td>In the menu <code>Tema</code>. The pictures of this page follow the theme that you use on GitHub.</td></tr><tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/keys-dark.svg"><img src="docs/img/icons/keys-light.svg" alt="" width="22" align="absmiddle"></picture> &nbsp;<b>With&nbsp;the&nbsp;keyboard</b></td><td><code>Ctrl+Tab</code> leaves the text and goes on to the buttons, <code>Space</code> presses them and the arrows change the tab.</td></tr><tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/shield-dark.svg"><img src="docs/img/icons/shield-light.svg" alt="" width="22" align="absmiddle"></picture> &nbsp;<b>A&nbsp;safe&nbsp;page</b></td><td>The values of the file are shown as text: a <code><script></code> written in the JSON does not run.</td></tr></table>
 
 ## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/notes-dark.svg"><img src="docs/img/icons/notes-light.svg" alt="" width="26" align="absmiddle"></picture> The document
 
@@ -178,21 +178,23 @@ Each piece of the text, with its type and its line. `https://frre.cvg.utn.edu.ar
       "asignatura": "Sintaxis y Semántica de los Lenguajes",
       "universidad_regional": "UTN FRRe",
       "alianza_equipo": "Code Avengers",
-      "integrantes": [ … ],
-      "proyectos": [ … ]
+      "integrantes": [],
+      "proyectos": []
     }
   ],
   "version": "1.0.0"
 }
 ```
 
-| Object | Keys, in this order | Optional |
-|---|---|---|
-| Team | `nombre_equipo`, `identidad_equipo`, `dirección`, `link`, `carrera`, `asignatura`, `universidad_regional`, `alianza_equipo`, `integrantes`, `proyectos` | `dirección`, `link` |
-| Member | `nombre`, `edad`, `cargo`, `foto`, `email`, `habilidades`, `salario`, `activo` | `edad` |
-| Project | `nombre`, `estado`, `resumen`, `tareas`, `fecha_inicio`, `fecha_fin`, `video`, `conclusion` | both dates |
-| Task | `nombre`, `estado`, `resumen` in any order, and then `fecha_inicio`, `fecha_fin` | both dates |
-| `dirección` | `calle`, `ciudad`, `país` in any order | `país` |
+| Object | Keys, in this order |
+|---|---|
+| Team | `nombre_equipo` `identidad_equipo` `dirección`? `link`? `carrera` `asignatura` `universidad_regional` `alianza_equipo` `integrantes` `proyectos` |
+| `dirección` | `calle` `ciudad` `país`?, in any order |
+| Member | `nombre` `edad`? `cargo` `foto` `email` `habilidades` `salario` `activo` |
+| Project | `nombre` `estado` `resumen` `tareas` `fecha_inicio`? `fecha_fin`? `video` `conclusion` |
+| Task | `nombre` `estado` `resumen`, in any order, and then `fecha_inicio`? `fecha_fin`? |
+
+The ones with a question mark can be missing or be `null`. So can `version` and `firma_digital`, at the end of the document.
 
 - **`cargo`** is one of `Product Analyst`, `Project Manager`, `UX designer`, `Marketing`, `Developer`, `Devops` or `DB admin`.
 - **`estado`** is one of `To do`, `In progress`, `Canceled`, `Done` or `On hold`.
