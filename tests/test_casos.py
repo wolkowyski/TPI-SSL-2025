@@ -9,8 +9,10 @@ import json
 import os
 import re
 import sys
+import tempfile
 import unittest
 from contextlib import redirect_stdout
+from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "src"))
@@ -181,6 +183,45 @@ class Lexer(unittest.TestCase):
     def test_unexpected_character_reports_line_and_column(self):
         _, errors = L.tokenizar('{\n  "version": 1,\n  #\n}')
         self.assertEqual(errors, ["[ERROR LÉXICO] Línea 3, Columna 3: carácter inesperado '#'"])
+
+    def test_value_without_its_space_is_not_a_special_value(self):
+        # PLY ignores the plain spaces of a regular expression, so "Todo" passed as "To do"
+        for text in ("Todo", "Inprogress", "Onhold", "ProductAnalyst", "ProjectManager", "UXdesigner", "DBadmin"):
+            self.assertEqual(L.tokenizar(f'"{text}"')[0], [("STRING", text, 1)])
+        for text, token in L.special_values.items():
+            self.assertEqual(L.tokenizar(f'"{text}"'), ([(token, text, 1)], []))
+
+    def test_unclosed_quote_is_an_error(self):
+        _, errors = L.tokenizar('{\n  "version": "1.0')
+        self.assertEqual(errors, ["[ERROR LÉXICO] Línea 2, Columna 14: comilla sin cerrar"])
+
+    def test_very_long_number(self):
+        digits = "9" * 5000
+        self.assertEqual(L.tokenizar(digits), ([("INTEGER", digits, 1)], []))
+
+    def console(self, content, *keys):
+        """What the console version answers for a file with that content, or for those keys in its menu."""
+        output = io.StringIO()
+        with tempfile.TemporaryDirectory() as folder, redirect_stdout(output):
+            path = os.path.join(folder, "archivo.json")
+            with open(path, "wb") as f:
+                f.write(content)
+            with mock.patch("builtins.input", side_effect=[k.replace("{}", path) for k in keys] + [EOFError] * 2):
+                code = L.main([] if keys else [path])
+        return code, output.getvalue()
+
+    def test_file_with_a_byte_order_mark(self):
+        code, output = self.console(b'\xef\xbb\xbf{"version": "1"}')
+        self.assertEqual(code, 0)
+        self.assertIn("5 tokens, sin errores léxicos", output)
+
+    def test_file_that_is_not_utf8(self):
+        content = '{"dirección": 1}'.encode("cp1252")
+        self.assertEqual(self.console(content)[0], 2)
+        self.assertIn("No se pudo leer el archivo", self.console(content, "1", "{}")[1])
+
+    def test_menu_analyzes_what_was_written_when_the_input_ends(self):
+        self.assertIn("3 tokens, sin errores léxicos", self.console(b"", "2", '{"equipos":')[1])
 
     def test_console_version_returns_an_exit_code(self):
         output = io.StringIO()
