@@ -182,17 +182,25 @@ def analizar_texto(texto):
     # El texto le sirve al parser para calcular la columna de los errores
     arbol = parser.parse(lexer=analizador, tokenfunc=lambda: next(pendientes, None))
 
-    if arbol is not None:
-        errores_semanticos = validar_semantica(arbol)
-    else:
-        # Sin árbol no hay qué validar: al menos se avisa de las claves mal escritas
-        errores_semanticos = buscar_claves_invalidas(texto, lexer.reserved)
-
     # Del parser se informa solo el primer error: los siguientes suelen ser
     # consecuencia de ese.
-    errores = lexer.errores_lexicos + errores_sintacticos[:1] + errores_semanticos
+    errores = lexer.errores_lexicos + errores_sintacticos[:1]
+    try:
+        resultado = resultado_del_arbol(arbol, texto, errores)
+    except RecursionError:
+        # Un árbol con más de unos 1000 niveles no se puede recorrer
+        errores.append("[ERROR SINTÁCTICO] demasiados objetos o listas uno dentro de otro.")
+        resultado = resultado_del_arbol(None, texto, errores)
+    return {"tokens": [(tok.type, str(tok.value), tok.lineno) for tok in tokens_encontrados], **resultado}
+
+def resultado_del_arbol(arbol, texto, errores):
+    # Lo que sale del árbol: su validación, su versión en texto y el HTML
+    if arbol is not None:
+        errores = errores + validar_semantica(arbol)
+    else:
+        # Sin árbol no hay qué validar: al menos se avisa de las claves mal escritas
+        errores = errores + buscar_claves_invalidas(texto, lexer.reserved)
     return {
-        "tokens": [(tok.type, str(tok.value), tok.lineno) for tok in tokens_encontrados],
         "arbol": arbol,
         "arbol_texto": pretty_print_tree(arbol[1]) if arbol is not None else None,
         "errores": errores,

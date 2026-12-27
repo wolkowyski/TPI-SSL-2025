@@ -176,42 +176,43 @@ def check_obj(obj, schema, path, errores):
 # RECORRIDO DEL ÁRBOL
 # =========================
 
+def validar_lista(padre, clave, path, validar_elemento, errores):
+    # La lista de equipos está en la raíz: su path es solo el nombre de la clave
+    elementos = padre.get(clave, [])
+    if not isinstance(elementos, list):
+        errores.append(f"[SEMÁNTICO] '{clave}' debe ser una lista" + (f" en {path}" if path else "."))
+        return
+    for i, elemento in enumerate(elementos):
+        path_elemento = f"{path}.{clave}[{i}]" if path else f"{clave}[{i}]"
+        if isinstance(elemento, dict):
+            validar_elemento(elemento, path_elemento, errores)
+        else:
+            errores.append(f"[SEMÁNTICO] {path_elemento} debe ser un objeto")
+
+def validar_tarea(tarea, path, errores):
+    check_obj(tarea, SCHEMA["tarea"], path, errores)
+
+def validar_proyecto(proyecto, path, errores):
+    check_obj(proyecto, SCHEMA["proyecto"], path, errores)
+    validar_lista(proyecto, "tareas", path, validar_tarea, errores)
+
+def validar_integrante(integrante, path, errores):
+    check_obj(integrante, SCHEMA["integrante"], path, errores)
+
+def validar_equipo(equipo, path, errores):
+    check_obj(equipo, SCHEMA["equipo"], path, errores)
+    # La dirección es opcional
+    direccion = equipo.get("dirección")
+    if isinstance(direccion, dict):
+        check_obj(direccion, SCHEMA["dirección"], f"{path}.dirección", errores)
+    elif direccion not in (None, []):
+        errores.append(f"[SEMÁNTICO] 'dirección' debe ser un objeto en {path}")
+    validar_lista(equipo, "integrantes", path, validar_integrante, errores)
+    validar_lista(equipo, "proyectos", path, validar_proyecto, errores)
+
 def validar_semantica(arbol):
     errores = []
     raiz = dict(arbol[1])
     check_obj(raiz, SCHEMA["root"], "raíz", errores)
-
-    equipos = raiz.get("equipos", [])
-    if not isinstance(equipos, list):
-        errores.append("[SEMÁNTICO] 'equipos' debe ser una lista.")
-        return errores
-    for i, equipo in enumerate(equipos):
-        path_equipo = f"equipos[{i}]"
-        check_obj(equipo, SCHEMA["equipo"], path_equipo, errores)
-        # La dirección es opcional
-        direccion = equipo.get("dirección")
-        if direccion not in (None, {}, []):
-            if isinstance(direccion, dict):
-                check_obj(direccion, SCHEMA["dirección"], f"{path_equipo}.dirección", errores)
-            else:
-                errores.append(f"[SEMÁNTICO] 'dirección' debe ser un objeto en {path_equipo}")
-        integrantes = equipo.get("integrantes", [])
-        if not isinstance(integrantes, list):
-            errores.append(f"[SEMÁNTICO] 'integrantes' debe ser una lista en {path_equipo}")
-        else:
-            for j, integrante in enumerate(integrantes):
-                check_obj(integrante, SCHEMA["integrante"], f"{path_equipo}.integrantes[{j}]", errores)
-        proyectos = equipo.get("proyectos", [])
-        if not isinstance(proyectos, list):
-            errores.append(f"[SEMÁNTICO] 'proyectos' debe ser una lista en {path_equipo}")
-        else:
-            for k, proyecto in enumerate(proyectos):
-                path_proyecto = f"{path_equipo}.proyectos[{k}]"
-                check_obj(proyecto, SCHEMA["proyecto"], path_proyecto, errores)
-                tareas = proyecto.get("tareas", [])
-                if not isinstance(tareas, list):
-                    errores.append(f"[SEMÁNTICO] 'tareas' debe ser una lista en {path_proyecto}")
-                else:
-                    for n, tarea in enumerate(tareas):
-                        check_obj(tarea, SCHEMA["tarea"], f"{path_proyecto}.tareas[{n}]", errores)
+    validar_lista(raiz, "equipos", "", validar_equipo, errores)
     return errores

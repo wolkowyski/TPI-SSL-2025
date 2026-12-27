@@ -96,6 +96,70 @@ class ValidDocument(unittest.TestCase):
         self.assertTrue(of_kind(result["errores"], "SEMÁNTICO"))
 
 
+class AnyDocument(unittest.TestCase):
+    """Whatever the text has, the app answers: an exception left the window as it was, without a word."""
+
+    PLACES = {
+        "equipos[0]": ("equipos", 0),
+        "equipos[0].integrantes[0]": ("equipos", 0, "integrantes", 0),
+        "equipos[0].proyectos[0]": ("equipos", 0, "proyectos", 0),
+        "equipos[0].proyectos[0].tareas[0]": ("equipos", 0, "proyectos", 0, "tareas", 0),
+    }
+
+    def analyze_with(self, path, value):
+        data = target = valid_data()
+        for step in path[:-1]:
+            target = target[step]
+        target[path[-1]] = value
+        return analyze(as_text(data))
+
+    def test_element_that_is_not_an_object(self):
+        for name, path in self.PLACES.items():
+            for value in (5, "texto", None, True, [1], [[]]):
+                with self.subTest(lugar=name, valor=value):
+                    result = self.analyze_with(path, value)
+                    self.assertEqual(result["errores"], [f"[SEMÁNTICO] {name} debe ser un objeto"])
+                    self.assertTrue(result["html"].endswith("</html>"))
+
+    def test_text_instead_of_a_list(self):
+        for *path, name in (p[:-1] for p in self.PLACES.values()):
+            with self.subTest(lugar=name):
+                result = self.analyze_with((*path, name), "un texto suelto")
+                self.assertEqual(len(result["errores"]), 1, result["errores"])
+                self.assertIn(f"'{name}' debe ser una lista", result["errores"][0])
+                self.assertIn("un texto suelto", result["html"])
+
+    def test_too_many_levels(self):
+        text = read(VALID).replace('"Python, PLY, Liderazgo"', "[" * 5000 + "]" * 5000)
+        self.assertEqual(analyze(text)["errores"], ["[ERROR SINTÁCTICO] demasiados objetos o listas uno dentro de otro."])
+
+
+class SafeHtml(unittest.TestCase):
+    """The page shows what the JSON says, and nothing of it runs in the browser."""
+
+    def html_with(self, **values):
+        data = valid_data()
+        data["equipos"][0].update(values)
+        return analyze(as_text(data))["html"]
+
+    def test_marks_are_shown_as_text(self):
+        html = self.html_with(carrera="<script>alert(1)</script> A & B")
+        self.assertIn("&lt;script&gt;alert(1)&lt;/script&gt; A &amp; B", html)
+        self.assertNotIn("<script>", html)
+
+    def test_quote_does_not_close_an_attribute(self):
+        html = self.html_with(identidad_equipo="https://a.com/x.png' onerror='alert(1)")
+        self.assertIn("<img src='https://a.com/x.png&#x27; onerror=&#x27;alert(1)' width='100'>", html)
+
+    def test_only_a_web_address_is_a_link(self):
+        self.assertIn("<a href='https://a.com/?b=1&amp;c=2'>", self.html_with(link="https://a.com/?b=1&c=2"))
+        html = self.html_with(link="javascript:alert(1)")
+        self.assertIn("<b>Link:</b> javascript:alert(1)</p>", html)
+
+    def test_errors_are_shown_as_text(self):
+        self.assertIn("inesperado '&lt;img src=x&gt;'", analyze('{"<img src=x>": 1}')["html"])
+
+
 class SemanticErrors(unittest.TestCase):
     def assert_semantic(self, data, fragment):
         errors = of_kind(analyze(as_text(data))["errores"], "SEMÁNTICO")

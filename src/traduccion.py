@@ -2,6 +2,9 @@
 # SALIDAS: ÁRBOL EN TEXTO Y TRADUCCIÓN A HTML
 # =========================
 
+import re                # Para reconocer un enlace
+from html import escape  # Para que un < o un & del JSON se vea como texto
+
 # Imprime el árbol sintáctico de forma legible, con indentación
 def pretty_print_tree(tree, indent=0):
     # Recorre el árbol sintáctico y lo convierte en un string con indentación
@@ -30,13 +33,17 @@ FALTA_DATO = "<span style='color:gray; font-style:italic;'>(Dato no proporcionad
 def mostrar(valor):
     # Devuelve un string HTML para mostrar valores, o un mensaje si falta el dato
     texto = "" if valor is None else str(valor)
-    return texto if texto.strip() else FALTA_DATO
+    return escape(texto, quote=False) if texto.strip() else FALTA_DATO
 
 def enlace(url):
-    return f"<a href='{url}'>{url}</a>" if url else FALTA_DATO
+    # Solo es un enlace lo que el lexer reconoce como URL: un javascript: se
+    # ejecutaría al hacer clic
+    if re.match(r'(https?|ftp)://', str(url), re.IGNORECASE):
+        return f"<a href='{escape(url)}'>{mostrar(url)}</a>"
+    return mostrar(url or None)
 
 def imagen(url, ancho):
-    return f"<img src='{url}' width='{ancho}'>" if url else FALTA_DATO
+    return f"<img src='{escape(str(url))}' width='{ancho}'>" if url else FALTA_DATO
 
 def direccion_a_html(direccion):
     if not isinstance(direccion, dict):
@@ -63,14 +70,16 @@ def integrante_a_html(integrante):
         html += f"Activo: {FALTA_DATO}<br>"
     return html + imagen(integrante.get('foto'), 60) + "<br></li>"
 
+def tarea_a_html(tarea):
+    celdas = [mostrar(tarea.get(clave)) for clave in ("nombre", "estado", "resumen", "fecha_inicio", "fecha_fin")]
+    return "<tr><td>" + "</td><td>".join(celdas) + "</td></tr>"
+
 def tareas_a_html(tareas):
-    if not tareas:
+    filas = traducir(tareas, tarea_a_html, "td")
+    if not filas:
         return f" {FALTA_DATO}"
-    html = "<table border='1' style='border-collapse:collapse;'><tr><th>Nombre</th><th>Estado</th><th>Resumen</th><th>Fecha inicio</th><th>Fecha fin</th></tr>"
-    for tarea in tareas:
-        celdas = [mostrar(tarea.get(clave)) for clave in ("nombre", "estado", "resumen", "fecha_inicio", "fecha_fin")]
-        html += "<tr><td>" + "</td><td>".join(celdas) + "</td></tr>"
-    return html + "</table>"
+    encabezado = "<tr><th>Nombre</th><th>Estado</th><th>Resumen</th><th>Fecha inicio</th><th>Fecha fin</th></tr>"
+    return f"<table border='1' style='border-collapse:collapse;'>{encabezado}{filas}</table>"
 
 def proyecto_a_html(proyecto):
     html = f"<li><b>{mostrar(proyecto.get('nombre'))}</b> - Estado: {mostrar(proyecto.get('estado'))}<br>"
@@ -80,8 +89,15 @@ def proyecto_a_html(proyecto):
     html += f"Conclusión: {mostrar(proyecto.get('conclusion'))}<br>"
     return html + "<b>Tareas:</b>" + tareas_a_html(proyecto.get('tareas')) + "</li>"
 
+def traducir(elementos, a_html, etiqueta):
+    # Una lista escrita como texto o un elemento que no es un objeto son errores
+    # semánticos (ya informados arriba): se muestra el valor como está
+    if not isinstance(elementos, list):
+        elementos = [elementos] if elementos else []
+    return "".join(a_html(e) if isinstance(e, dict) else f"<{etiqueta}>{mostrar(e)}</{etiqueta}>" for e in elementos)
+
 def lista_a_html(titulo, elementos, elemento_a_html):
-    items = "".join(elemento_a_html(e) for e in elementos) if elementos else f"<li>{FALTA_DATO}</li>"
+    items = traducir(elementos, elemento_a_html, "li") or f"<li>{FALTA_DATO}</li>"
     return f"<h3>{titulo}</h3><ul>{items}</ul>"
 
 def equipo_a_html(equipo):
@@ -107,14 +123,14 @@ def json_to_html(tree, errores=None):
             "<div style='color:red; border:2px solid red; padding:10px; margin-bottom:20px;'>"
             "<b>Errores detectados:</b><ul>"
         )
-        html += "".join(f"<li>{err}</li>" for err in errores)
+        html += "".join(f"<li>{escape(err, quote=False)}</li>" for err in errores)
         html += "</ul></div>"
     html += "<h1>Equipos</h1>"
     if not tree:
         return html + "<p>No se pudo parsear el JSON o está vacío.</p></body></html>"
 
     data = dict(tree[1])  # El árbol es una tupla ('json', pares)
-    html += "".join(map(equipo_a_html, data.get("equipos") or [])) or "<p>No hay equipos para mostrar.</p>"
+    html += traducir(data.get("equipos"), equipo_a_html, "p") or "<p>No hay equipos para mostrar.</p>"
 
     # Pie de página con versión y firma digital
     html += f"<hr><b>Versión:</b> {mostrar(data.get('version'))}<br>"
