@@ -16,7 +16,6 @@ if hasattr(sys, "set_int_max_str_digits"):
     sys.set_int_max_str_digits(0)
 
 errores_lexicos = []
-acumular_errores_lexicos = True  # parser_variante.py lo apaga en su segunda pasada
 # =========================
 # DATOS INSTITUCIONALES Y BANNERS
 # =========================
@@ -300,9 +299,8 @@ def calcular_columna(input_text, token):
 # =========================
 
 def registrar_error(t, problema):
-    if acumular_errores_lexicos:
-        columna = calcular_columna(t.lexer.lexdata, t)
-        errores_lexicos.append(f"[ERROR LÉXICO] Línea {t.lineno}, Columna {columna}: {problema}")
+    columna = calcular_columna(t.lexer.lexdata, t)
+    errores_lexicos.append(f"[ERROR LÉXICO] Línea {t.lineno}, Columna {columna}: {problema}")
 
 # Detecta strings sin cerrar (comillas abiertas)
 def t_UNCLOSED_STRING(t):

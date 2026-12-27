@@ -230,7 +230,6 @@ El [informe](doc/Documentaci%C3%B3n-Informe%20%28Segunda%20Entrega%29%202025.pdf
 | [`semantica.py`](src/semantica.py) | El esquema y su control |
 | [`traduccion.py`](src/traduccion.py) | El árbol como texto y como HTML |
 | [`interfaz.py`](src/interfaz.py) | La ventana. Solo muestra lo que devuelve `analizar_texto()` |
-| [`parser_variante.py`](src/parser_variante.py) | Una copia de trabajo que quedó junto a la entrega. No está en los programas |
 
 Cada clave del árbol recuerda la línea en la que la encontró el parser. Por eso un error da su línea real, aunque la misma clave aparezca cien veces.
 
@@ -238,10 +237,10 @@ Cada clave del árbol recuerda la línea en la que la encontró el parser. Por e
 
 ## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/limits-dark.svg"><img src="docs/img/icons/limits-light.svg" alt="" width="26" align="absmiddle"></picture> Límites
 
-- **Los archivos de `jsons/JSON correctos` dan errores semánticos.** Los escribimos antes de cerrar el esquema, con claves como `nombre` en lugar de `nombre_equipo`. Están como los entregamos. También `src/ejemplo.html`, que se hizo con la copia de trabajo.
+- **Los archivos de `jsons/JSON correctos` dan errores semánticos.** Los escribimos antes de cerrar el esquema, con claves como `nombre` en lugar de `nombre_equipo`. Están como los entregamos.
 - **No es un lector de JSON completo.** Un objeto vacío `{}`, los números negativos y los exponentes como `1e5` son errores, y `\n` o `\u00f1` se muestran como están escritos.
 - **Solo se muestra el primer error sintáctico.** Los siguientes suelen ser consecuencia de ese.
-- **`alianza_equipo` se controla pero no se muestra** en la página, y `foto` e `identidad_equipo` aceptan cualquier texto.
+- **`foto` e `identidad_equipo` aceptan cualquier texto.** Solo `link` y `video` tienen que ser direcciones web.
 - **Unos 1.000 niveles anidados** es lo máximo que puede recorrer. Si hay más, lo dice.
 
 ## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/dev-dark.svg"><img src="docs/img/icons/dev-light.svg" alt="" width="26" align="absmiddle"></picture> Contribuir

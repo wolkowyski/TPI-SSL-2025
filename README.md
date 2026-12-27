@@ -230,7 +230,6 @@ The [report](doc/Documentaci%C3%B3n-Informe%20%28Segunda%20Entrega%29%202025.pdf
 | [`semantica.py`](src/semantica.py) | The schema and its check |
 | [`traduccion.py`](src/traduccion.py) | The tree as text and as HTML |
 | [`interfaz.py`](src/interfaz.py) | The window. It only shows what `analizar_texto()` returns |
-| [`parser_variante.py`](src/parser_variante.py) | A working copy that was next to what we handed in. It is not in the programs |
 
 Each key of the tree remembers the line where the parser found it. That is how an error gives its real line, even if the same key appears a hundred times.
 
@@ -240,10 +239,10 @@ The code and its comments are in Spanish.
 
 ## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/limits-dark.svg"><img src="docs/img/icons/limits-light.svg" alt="" width="26" align="absmiddle"></picture> Limits
 
-- **The files in `jsons/JSON correctos` give semantic errors.** We wrote them before the schema was final, with keys such as `nombre` instead of `nombre_equipo`. They are as we handed them in. `src/ejemplo.html` was made by the working copy, too.
+- **The files in `jsons/JSON correctos` give semantic errors.** We wrote them before the schema was final, with keys such as `nombre` instead of `nombre_equipo`. They are as we handed them in.
 - **It is not a full JSON reader.** An empty object `{}`, negative numbers and exponents such as `1e5` are errors, and `\n` or `\u00f1` are shown as they are written.
 - **Only the first syntax error is shown.** The next ones are often a consequence of it.
-- **`alianza_equipo` is checked but not shown** on the page, and `foto` and `identidad_equipo` accept any text.
+- **`foto` and `identidad_equipo` accept any text.** Only `link` and `video` have to be web addresses.
 - **Around 1,000 nested levels** is the most it can go through. Beyond that, it says so.
 
 ## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/dev-dark.svg"><img src="docs/img/icons/dev-light.svg" alt="" width="26" align="absmiddle"></picture> Contributing

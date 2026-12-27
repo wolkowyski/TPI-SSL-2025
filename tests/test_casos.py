@@ -86,6 +86,7 @@ class ValidDocument(unittest.TestCase):
     def test_html_shows_the_team_and_its_projects(self):
         html = analyze(read(VALID))["html"]
         self.assertIn("The Parsing Dead", html)
+        self.assertIn("<p><b>Alianza equipo:</b> Code Avengers</p>", html)
         self.assertIn("Analizador JSON", html)
         self.assertIn("Integrante 1", html)
         self.assertNotIn("Errores detectados", html)

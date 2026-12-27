@@ -110,6 +110,7 @@ def equipo_a_html(equipo):
     html += f"<p><b>Universidad:</b> {mostrar(equipo.get('universidad_regional'))}</p>"
     # Acepta 'dirección' con tilde o sin tilde
     html += f"<p><b>Dirección:</b> {direccion_a_html(equipo.get('direccion') or equipo.get('dirección') or None)}</p>"
+    html += f"<p><b>Alianza equipo:</b> {mostrar(equipo.get('alianza_equipo'))}</p>"
     html += lista_a_html("Integrantes", equipo.get('integrantes'), integrante_a_html)
     html += lista_a_html("Proyectos", equipo.get('proyectos'), proyecto_a_html)
     return html + "</div>"
