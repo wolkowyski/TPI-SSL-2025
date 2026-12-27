@@ -1,57 +1,84 @@
 name: Release
 
-# Builds lexer.exe and parser.exe with PyInstaller and runs them on every pull
-# request. Pushing a tag such as v1.1 also publishes them in a draft release.
+# Builds the packages of the download buttons with empaquetar.py and opens both
+# programs on Windows and on Linux, on every pull request. Pushing a tag such as
+# v1.2 also uploads them to its release and publishes it.
 on:
   push:
     tags: ["v*"]
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   build:
-    runs-on: windows-latest
+    name: ${{ matrix.system }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { system: windows, os: windows-latest }
+          # Ubuntu 22.04: with an older glibc the programs work on more distributions
+          - { system: linux, os: ubuntu-22.04 }
+    runs-on: ${{ matrix.os }}
     defaults:
       run:
         shell: bash
-        working-directory: src
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
           python-version: "3.14"
-      - run: pip install -r ../requirements-empaquetado.txt
-      - run: pyinstaller lexer.spec
-      - run: pyinstaller parser.spec
-
-      - name: lexer.exe accepts a valid file
+      - run: pip install -r requirements-empaquetado.txt
+      # The window has emojis. The libXft of Ubuntu 22.04 (2.3.4) breaks the memory when it draws one in color, and the
+      # program closed on every system with Noto Color Emoji, which is the usual one.
+      - name: A libXft that can draw emojis in color
+        if: matrix.system == 'linux'
+        working-directory: ${{ runner.temp }}
         run: |
-          ./dist/lexer.exe "../jsons/JSON correctos/prueba3.json" > salida.txt
-          cat salida.txt
-          grep -q "sin errores léxicos" salida.txt
+          sudo apt-get update -qq && sudo apt-get install -y -qq libxft-dev > /dev/null
+          curl -sSfLO https://www.x.org/releases/individual/lib/libXft-2.3.8.tar.xz
+          echo "5e8c3c4bc2d4c0a40aef6b4b38ed2fb74301640da29f6528154b5009b1c6dd49  libXft-2.3.8.tar.xz" | sha256sum -c
+          tar xf libXft-2.3.8.tar.xz && cd libXft-2.3.8
+          ./configure --prefix=/usr/local --disable-static > /dev/null && make -s -j4 && sudo make -s install && sudo ldconfig
+      - run: python empaquetar.py
 
-      - name: lexer.exe fails on a file with a lexical error
+      - name: lexer accepts a valid file and fails on a lexical error
+        working-directory: dist/analizador-json-${{ matrix.system }}-x64
         run: |
-          printf '{\n  "version": 1,\n  #\n}\n' > con_error.json
-          if ./dist/lexer.exe con_error.json; then exit 1; fi
+          ./lexer ejemplos/equipo_valido.json > "$RUNNER_TEMP/salida.txt"
+          grep "359 tokens, sin errores léxicos" "$RUNNER_TEMP/salida.txt"
+          printf '{\n  "version": 1,\n  #\n}\n' > "$RUNNER_TEMP/con_error.json"
+          if ./lexer "$RUNNER_TEMP/con_error.json"; then exit 1; fi
 
       - name: parser.exe opens its window and closes cleanly
+        if: matrix.system == 'windows'
         shell: pwsh
         run: |
           $env:TPI_CERRAR_EN_MS = "3000"
-          $p = Start-Process .\dist\parser.exe -PassThru
+          $p = Start-Process .\dist\analizador-json-windows-x64\parser.exe -PassThru
           # A one-file exe is a bootloader plus a child process: kill both on timeout
           if (-not $p.WaitForExit(60000)) { taskkill /PID $p.Id /T /F; throw "parser.exe did not close" }
           if ($p.ExitCode -ne 0) { throw "parser.exe exited with $($p.ExitCode)" }
 
-      - run: cd dist && sha256sum lexer.exe parser.exe > SHA256SUMS.txt && cat SHA256SUMS.txt
+      - name: parser opens its window on a Debian that has no Python
+        if: matrix.system == 'linux'
+        run: |
+          docker run --init --rm -v "$PWD/dist/analizador-json-linux-x64:/program:ro" debian:12-slim sh -c '
+            apt-get update -qq && apt-get install -y -qq --no-install-recommends xvfb x11-utils fonts-noto-color-emoji > /dev/null
+            ! command -v python3 || exit 1
+            Xvfb :9 & sleep 1; export DISPLAY=:9
+            TPI_CERRAR_EN_MS=8000 /program/parser & sleep 5
+            xwininfo -name "Analizador JSON - The Parsing Dead" | grep Width && wait $!'
+
       - uses: actions/upload-artifact@v7
         with:
-          name: ejecutables
+          name: ${{ matrix.system }}
           path: |
-            src/dist/lexer.exe
-            src/dist/parser.exe
-            src/dist/SHA256SUMS.txt
+            dist/*.zip
+            dist/*.tar.gz
 
   release:
     if: startsWith(github.ref, 'refs/tags/')
@@ -59,12 +86,18 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ github.ref_name }}
     steps:
       - uses: actions/download-artifact@v8
         with:
-          name: ejecutables
-          path: ejecutables
-      - uses: softprops/action-gh-release@v3
-        with:
-          draft: true
-          files: ejecutables/*
+          path: files
+          merge-multiple: true
+      - run: cd files && sha256sum * | tee ../SHA256SUMS.txt && mv ../SHA256SUMS.txt .
+      # The notes are written in a draft of the release before the tag is pushed
+      - run: |
+          gh release view "$TAG" || gh release create "$TAG" --draft --title "$TAG" --generate-notes
+          gh release upload "$TAG" files/* --clobber
+          gh release edit "$TAG" --draft=false --latest

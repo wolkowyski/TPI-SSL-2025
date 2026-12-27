@@ -11,8 +11,11 @@ import sys  # Argumentos de la versión de consola
 # Inicializar colorama (importante para Windows)
 init(autoreset=True)
 
+# Python no convierte números de más de 4300 cifras si no se le saca el límite
+if hasattr(sys, "set_int_max_str_digits"):
+    sys.set_int_max_str_digits(0)
+
 errores_lexicos = []
-acumular_errores_lexicos = True
 # =========================
 # DATOS INSTITUCIONALES Y BANNERS
 # =========================
@@ -103,8 +106,8 @@ def print_warning(msg):
 def print_despedida():
     print()
     print(Fore.CYAN + "╔" + "═" * 54 + "╗")
-    print(Fore.CYAN + "║" + Style.BRIGHT + f"{'Gracias por usar el Analizador Léxico':^52}" + Style.RESET_ALL + Fore.CYAN + "║")
-    print(Fore.CYAN + "║" + f"{'¡Éxitos en tu camino como parser!':^52}" + "║")
+    print(Fore.CYAN + "║" + Style.BRIGHT + f"{'Gracias por usar el Analizador Léxico':^54}" + Style.RESET_ALL + Fore.CYAN + "║")
+    print(Fore.CYAN + "║" + f"{'¡Éxitos en tu camino como parser!':^54}" + "║")
     print(Fore.CYAN + "╚" + "═" * 54 + "╝" + Style.RESET_ALL)
     print(Fore.WHITE + Style.DIM + "Desarrollado por The Parsing Dead - UTN FRRe" + Style.RESET_ALL)
     print()
@@ -179,7 +182,7 @@ special_values = {
 tokens = [
     'LBRACE', 'RBRACE', 'LBRACKET', 'RBRACKET', 'COLON', 'COMMA',
     'STRING', 'INTEGER', 'FLOAT', 'BOOL', 'NULL', 'DATE', 'URL', 'EMAIL',
-    'INVALID_KEY', 'UNCLOSED_STRING'
+    'UNCLOSED_STRING'
 ] + list(set(reserved.values())) + list(set(special_values.values()))
 
 
@@ -246,18 +249,19 @@ def t_NULL(t):
 # =========================
 
 # Cada valor especial tiene su propio token (por ejemplo, "To do", "In progress", etc.)
-def t_TO_DO(t): r'"To do"'; t.value = "To do"; return t
-def t_IN_PROGRESS(t): r'"In progress"'; t.value = "In progress"; return t
+# PLY ignora los espacios sueltos de una expresión regular: van entre corchetes
+def t_TO_DO(t): r'"To[ ]do"'; t.value = "To do"; return t
+def t_IN_PROGRESS(t): r'"In[ ]progress"'; t.value = "In progress"; return t
 def t_CANCELED(t): r'"Canceled"'; t.value = "Canceled"; return t
 def t_DONE(t): r'"Done"'; t.value = "Done"; return t
-def t_ON_HOLD(t): r'"On hold"'; t.value = "On hold"; return t
-def t_PRODUCT_ANALYST(t): r'"Product Analyst"'; t.value = "Product Analyst"; return t
-def t_PROJECT_MANAGER(t): r'"Project Manager"'; t.value = "Project Manager"; return t
-def t_UX_DESIGNER(t): r'"UX designer"'; t.value = "UX designer"; return t
+def t_ON_HOLD(t): r'"On[ ]hold"'; t.value = "On hold"; return t
+def t_PRODUCT_ANALYST(t): r'"Product[ ]Analyst"'; t.value = "Product Analyst"; return t
+def t_PROJECT_MANAGER(t): r'"Project[ ]Manager"'; t.value = "Project Manager"; return t
+def t_UX_DESIGNER(t): r'"UX[ ]designer"'; t.value = "UX designer"; return t
 def t_MARKETING(t): r'"Marketing"'; t.value = "Marketing"; return t
 def t_DEVELOPER(t): r'"Developer"'; t.value = "Developer"; return t
 def t_DEVOPS(t): r'"Devops"'; t.value = "Devops"; return t
-def t_DB_ADMIN(t): r'"DB admin"'; t.value = "DB admin"; return t
+def t_DB_ADMIN(t): r'"DB[ ]admin"'; t.value = "DB admin"; return t
 
 
 # =========================
@@ -266,6 +270,8 @@ def t_DB_ADMIN(t): r'"DB admin"'; t.value = "DB admin"; return t
 
 def t_STRING(t):
     r'"([^"\\]|\\.)*"'
+    # Un texto puede ocupar varias líneas: sin contarlas, las siguientes quedan corridas
+    t.lexer.lineno += t.value.count('\n')
     value = t.value[1:-1]
     # Chequea si es un valor especial (case-insensitive)
     for k, v in special_values.items():
@@ -292,11 +298,14 @@ def calcular_columna(input_text, token):
 # CONTROL DE ERRORES Y CASOS ESPECIALES
 # =========================
 
+def registrar_error(t, problema):
+    columna = calcular_columna(t.lexer.lexdata, t)
+    errores_lexicos.append(f"[ERROR LÉXICO] Línea {t.lineno}, Columna {columna}: {problema}")
+
 # Detecta strings sin cerrar (comillas abiertas)
 def t_UNCLOSED_STRING(t):
     r'\"([^\\\n]|(\\.))*$'
-    print_error(f"Comilla sin cerrar en la línea {t.lineno}")
-    t.lexer.skip(len(t.value))
+    registrar_error(t, "comilla sin cerrar")
 
 # Ignora espacios, tabs y retornos de carro
 t_ignore = ' \t\r'
@@ -308,12 +317,7 @@ def t_newline(t):
 
 # Maneja caracteres ilegales (no reconocidos por ningún token)
 def t_error(t):
-    global acumular_errores_lexicos
-    columna = calcular_columna(t.lexer.lexdata, t)
-    if acumular_errores_lexicos:
-        errores_lexicos.append(
-            f"[ERROR LÉXICO] Línea {t.lineno}, Columna {columna}: carácter inesperado '{t.value[0]}'"
-        )
+    registrar_error(t, f"carácter inesperado '{t.value[0]}'")
     t.lexer.skip(1)
 
 # =========================
@@ -330,9 +334,7 @@ lexer = lex.lex()
 
 def tokenizar(texto):
     """Devuelve los tokens (tipo, valor, línea) y los errores léxicos de un texto."""
-    global acumular_errores_lexicos
     errores_lexicos.clear()
-    acumular_errores_lexicos = True
     analizador = lexer.clone()
     analizador.lineno = 1
     analizador.input(texto)
@@ -358,7 +360,8 @@ def mostrar_tokens(texto):
 
 
 def leer_archivo(ruta):
-    with open(ruta, encoding="utf-8") as archivo:
+    # utf-8-sig: el Bloc de notas puede guardar una marca invisible al principio
+    with open(ruta, encoding="utf-8-sig") as archivo:
         return archivo.read()
 
 
@@ -373,13 +376,16 @@ def menu_consola():
             ruta = input("Ruta del archivo .json: ").strip().strip('"')
             try:
                 mostrar_tokens(leer_archivo(ruta))
-            except OSError as error:
+            except (OSError, UnicodeError) as error:
                 print_error(f"No se pudo leer el archivo: {error}")
         elif opcion == "2":
             print("Escribí el texto. Una línea vacía termina la entrada.")
             lineas = []
             while True:
-                linea = input()
+                try:
+                    linea = input()
+                except EOFError:  # Ctrl+D (Ctrl+Z en Windows) también la termina
+                    break
                 if not linea:
                     break
                 lineas.append(linea)
@@ -391,6 +397,13 @@ def menu_consola():
             print_warning("Opción no válida.")
 
 
+def usar_utf8():
+    """Los recuadros del banner no existen en la codificación que usa Windows al redirigir la salida."""
+    for flujo in (sys.stdout, sys.stderr):
+        if flujo:  # parser.exe no tiene consola
+            flujo.reconfigure(encoding="utf-8")
+
+
 def main(argumentos):
     """``lexer.py archivo.json`` muestra los tokens del archivo; sin argumentos abre el menú."""
     if argumentos:
@@ -398,7 +411,7 @@ def main(argumentos):
         for ruta in argumentos:
             try:
                 codigo |= mostrar_tokens(leer_archivo(ruta))
-            except OSError as error:
+            except (OSError, UnicodeError) as error:
                 print_error(f"No se pudo leer el archivo: {error}")
                 codigo = 2
         return codigo
@@ -410,6 +423,5 @@ def main(argumentos):
 
 
 if __name__ == "__main__":
-    for flujo in (sys.stdout, sys.stderr):
-        flujo.reconfigure(encoding="utf-8")
+    usar_utf8()
     sys.exit(main(sys.argv[1:]))
