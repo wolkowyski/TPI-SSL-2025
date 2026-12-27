@@ -266,6 +266,8 @@ def t_DB_ADMIN(t): r'"DB admin"'; t.value = "DB admin"; return t
 
 def t_STRING(t):
     r'"([^"\\]|\\.)*"'
+    # Un texto puede ocupar varias líneas: sin contarlas, las siguientes quedan corridas
+    t.lexer.lineno += t.value.count('\n')
     value = t.value[1:-1]
     # Chequea si es un valor especial (case-insensitive)
     for k, v in special_values.items():

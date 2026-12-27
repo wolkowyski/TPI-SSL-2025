@@ -7,6 +7,7 @@ import glob
 import io
 import json
 import os
+import re
 import sys
 import unittest
 from contextlib import redirect_stdout
@@ -123,6 +124,47 @@ class SemanticErrors(unittest.TestCase):
         text = '{\n  "equipos": [\n    {\n      "clave_rara": 1,\n'
         errors = of_kind(analyze(text)["errores"], "clave inválida")
         self.assertTrue(any("'clave_rara'" in e and "línea 4" in e for e in errors), errors)
+
+
+class ErrorLines(unittest.TestCase):
+    """The line of an error is the real one, also when the same key appears many times."""
+
+    def line_of(self, text, fragment):
+        """Line that the app gives for the error that has the fragment."""
+        errors = [e for e in analyze(text)["errores"] if fragment in e]
+        self.assertEqual(len(errors), 1, errors)
+        return int(re.search(r"línea (\d+)", errors[0])[1])
+
+    def lines_with(self, text, start):
+        return [n for n, line in enumerate(text.split("\n"), 1) if line.startswith(start)]
+
+    def test_missing_key_gives_the_first_line_of_its_own_object(self):
+        data = valid_data()
+        del data["equipos"][0]["integrantes"][1]["cargo"]
+        text = as_text(data)
+        expected = self.lines_with(text, ' ' * 10 + '"nombre": "Integrante 2"')
+        self.assertEqual([self.line_of(text, "'cargo' en equipos[0].integrantes[1]")], expected)
+
+    def test_key_that_is_not_allowed(self):
+        data = valid_data()
+        for person in data["equipos"][0]["integrantes"]:
+            person["version"] = "1"
+        text = as_text(data)
+        found = [self.line_of(text, f"'version' en equipos[0].integrantes[{n}]") for n in range(4)]
+        self.assertEqual(found, self.lines_with(text, ' ' * 10 + '"version"'))
+
+    def test_key_out_of_order(self):
+        # The two projects of this file have their dates before the tasks
+        text = read(os.path.join(ROOT, "src", "ejemplo.json"))
+        found = [self.line_of(text, f"equipos[0].proyectos[{n}] es incorrecto") for n in range(2)]
+        self.assertEqual(found, self.lines_with(text, ' ' * 10 + '"fecha_inicio"'))
+
+    def test_lines_after_a_text_with_line_breaks(self):
+        # An unclosed quote takes the next lines as part of the text
+        text = '{\n  "version": "uno,\n  "firma_digital": "dos"\n  #'
+        errors = analyze(text)["errores"]
+        self.assertIn("[ERROR LÉXICO] Línea 3, Columna 4: carácter inesperado 'f'", errors)
+        self.assertIn("[ERROR LÉXICO] Línea 4, Columna 3: carácter inesperado '#'", errors)
 
 
 class Lexer(unittest.TestCase):

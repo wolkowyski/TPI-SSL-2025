@@ -5,7 +5,7 @@
 import ply.yacc as yacc  # Importa PLY para el análisis sintáctico (parser)
 import lexer             # Importa el lexer definido en otro archivo
 import sys               # Para saber si hay consola (parser.exe no tiene)
-from semantica import buscar_claves_invalidas, mapear_claves_a_lineas, validar_semantica
+from semantica import buscar_claves_invalidas, validar_semantica
 from traduccion import json_to_html, pretty_print_tree
 
 # Tokens que usa la gramática. UNCLOSED_STRING queda afuera: es un error que
@@ -37,6 +37,9 @@ def p_elementos(p):
 def p_par(p):
     'par : clave COLON valor'
     p[0] = (p[1], p[3])
+
+class Clave(str):
+    """Una clave del JSON que recuerda en qué línea está, para informarla en los errores."""
 
 # Todas las claves válidas que puede tener el JSON (palabras reservadas)
 def p_clave(p):
@@ -71,7 +74,8 @@ def p_clave(p):
              | CALLE
              | CIUDAD
              | PAIS'''
-    p[0] = p[1]
+    p[0] = Clave(p[1])
+    p[0].linea = p.lineno(1)
 
 # Un valor puede ser un tipo primitivo, un objeto o una lista
 def p_valor(p):
@@ -177,7 +181,7 @@ def analizar_texto(texto):
     arbol = parser.parse(lexer=analizador, tokenfunc=lambda: next(pendientes, None))
 
     if arbol is not None:
-        errores_semanticos = validar_semantica(arbol, mapear_claves_a_lineas(texto))
+        errores_semanticos = validar_semantica(arbol)
     else:
         # Sin árbol no hay qué validar: al menos se avisa de las claves mal escritas
         errores_semanticos = buscar_claves_invalidas(texto, lexer.reserved)
