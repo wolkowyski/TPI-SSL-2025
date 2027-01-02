@@ -1,69 +1,55 @@
 <div align="center">
 
-<img src="docs/img/logo.svg" alt="The red hand of The Parsing Dead between braces, read piece by piece" width="130">
+<h1 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/name-dark.svg"><img src="docs/img/name-light.svg" alt="The Parsing Dead · TPI SSL 2025" height="165"></picture></h1>
 
-# TPI SSL 2025
+### Where is the mistake in this JSON?
 
-**A JSON reader that says what is wrong, on which line, and turns the rest into a web page.**
+Line 27, column 9.<br>It reads files that describe work teams, says where the mistake is and turns them into a web page.
 
-It reads files that describe work teams: their members, projects and tasks.<br>The lexer and the parser are made with PLY. The program runs on Windows and Linux, and speaks Spanish.
+<a href="https://github.com/wolkowyski/TPI-SSL-2025/releases/latest/download/analizador-json-windows-x64.zip"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/en/get-windows-dark.svg"><img src="docs/img/en/get-windows-light.svg" alt="Download for Windows" height="46"></picture></a>
+<a href="https://github.com/wolkowyski/TPI-SSL-2025/releases/latest/download/analizador-json-linux-x64.tar.gz"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/en/get-linux-dark.svg"><img src="docs/img/en/get-linux-light.svg" alt="Download for Linux" height="46"></picture></a>
 
-<a href="https://github.com/wolkowyski/TPI-SSL-2025/releases/latest/download/analizador-json-windows-x64.zip"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/en/download-windows-dark.svg"><img src="docs/img/en/download-windows-light.svg" alt="Download for Windows" height="46"></picture></a>
-<a href="https://github.com/wolkowyski/TPI-SSL-2025/releases/latest/download/analizador-json-linux-x64.tar.gz"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/en/download-linux-dark.svg"><img src="docs/img/en/download-linux-light.svg" alt="Download for Linux" height="46"></picture></a>
+Nothing to install. It knows 57 kinds of token, has a grammar of 8 rules and passes 36 tests.<br>The [report](doc/Documentaci%C3%B3n-Informe%20%28Segunda%20Entrega%29%202025.pdf) and a [video](https://www.youtube.com/watch?v=rjWqTkp1tE8) of the group are in Spanish, like the program.
 
-<a href="https://github.com/wolkowyski/TPI-SSL-2025/releases/latest"><img src="https://img.shields.io/github/v/release/wolkowyski/TPI-SSL-2025?style=flat-square&color=1565C0&label=version" alt="version"></a>
-<a href="https://github.com/wolkowyski/TPI-SSL-2025/actions/workflows/tests.yml"><img src="https://img.shields.io/github/actions/workflow/status/wolkowyski/TPI-SSL-2025/tests.yml?branch=main&style=flat-square&label=tests" alt="tests"></a>
-<a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-6e7681?style=flat-square" alt="license: MIT"></a>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/stack/python-dark.svg"><img src="docs/img/stack/python-light.svg" alt="Python" height="34"></picture>
+<a href="https://github.com/dabeaz/ply"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/stack/ply-dark.svg"><img src="docs/img/stack/ply-light.svg" alt="PLY" height="34"></picture></a>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/stack/tkinter-dark.svg"><img src="docs/img/stack/tkinter-light.svg" alt="Tkinter" height="34"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/stack/html5-dark.svg"><img src="docs/img/stack/html5-light.svg" alt="HTML" height="34"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/stack/pyinstaller-dark.svg"><img src="docs/img/stack/pyinstaller-light.svg" alt="PyInstaller" height="34"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/stack/githubactions-dark.svg"><img src="docs/img/stack/githubactions-light.svg" alt="GitHub Actions" height="34"></picture>
 
-<img src="https://img.shields.io/badge/Python%203.10%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.10+">
-<a href="https://github.com/dabeaz/ply"><img src="https://img.shields.io/badge/PLY-lex%20%2B%20yacc-B3201B?style=flat-square" alt="PLY: lex + yacc"></a>
-<img src="https://img.shields.io/badge/Tkinter-6e7681?style=flat-square" alt="Tkinter">
+<a href="https://github.com/wolkowyski/TPI-SSL-2025/actions/workflows/tests.yml"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/en/tests-dark.svg"><img src="docs/img/en/tests-light.svg" alt="Tests" height="34"></picture></a>
+<a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/en/license-dark.svg"><img src="docs/img/en/license-light.svg" alt="MIT license" height="34"></picture></a>
 
 **English** · [Español](README.es.md)
 
-[The problem](#-the-problem) &nbsp;·&nbsp;
-[What it does](#-what-it-does) &nbsp;·&nbsp;
-[Installation](#-installation) &nbsp;·&nbsp;
-[Features](#-features) &nbsp;·&nbsp;
-[The document](#-the-document) &nbsp;·&nbsp;
-[How it works](#-how-it-works) &nbsp;·&nbsp;
-[Limits](#-limits) &nbsp;·&nbsp;
-[The group](#-the-group)
-
-<picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/img/tour-phone-dark.webp">
-  <source media="(max-width: 600px)" srcset="docs/img/tour-phone-light.webp">
-  <source media="(prefers-color-scheme: dark)" srcset="docs/img/tour-dark.webp">
-  <img src="docs/img/tour-light.webp" alt="A file is loaded and analyzed: its syntax tree, its table of tokens, its HTML and the page in the browser, with a team, its four members and its projects" width="100%">
-</picture>
-
-<sub>From the file to the page. It is a real recording. The addresses of the photos in the example are invented, so here they answer with drawings.</sub>
-
 </div>
 
-## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/problem-dark.svg"><img src="docs/img/icons/problem-light.svg" alt="" width="26" align="absmiddle"></picture> The problem
-
-JSON is made for programs, and it is uncomfortable for people:
-
-| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/dev-dark.svg"><img src="docs/img/icons/dev-light.svg" alt="" width="36" align="absmiddle"></picture><br>One comma stops it all | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/check-dark.svg"><img src="docs/img/icons/check-light.svg" alt="" width="36" align="absmiddle"></picture><br>Well written is not correct | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/window-dark.svg"><img src="docs/img/icons/window-light.svg" alt="" width="36" align="absmiddle"></picture><br>It is hard to read |
-|:---:|:---:|:---:|
-| One that is missing among a hundred lines leaves the whole file unread, and it is hard to see. | An email without `@` or a 31st of February are valid JSON. A common reader says that all is well. | To find out which tasks a project has, you end up counting braces. |
-
-## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/what-dark.svg"><img src="docs/img/icons/what-light.svg" alt="" width="26" align="absmiddle"></picture> What it does
-
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/img/en/way-phone-dark.svg">
-  <source media="(max-width: 600px)" srcset="docs/img/en/way-phone-light.svg">
-  <source media="(prefers-color-scheme: dark)" srcset="docs/img/en/way-dark.svg">
-  <img src="docs/img/en/way-light.svg" alt="The way of a text: the lexer turns it into tokens, the parser into a tree, the semantic check compares it with the schema and the translation writes the HTML. Each of the first three finds its own kind of error" width="100%">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/img/fix-phone-dark.webp">
+  <source media="(max-width: 600px)" srcset="docs/img/fix-phone-light.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/fix-dark.webp">
+  <img src="docs/img/fix-light.webp" alt="The program says «Línea 27, Columna 9: token inesperado '{'». A mark points at that line, and another one at the comma that is missing just before. The comma is written and the next analysis finds no errors" width="100%">
 </picture>
 
-1. **It cuts the text into tokens.** It knows 57 kinds: besides texts and numbers, it tells apart dates, URLs, emails and each key of the document.
-2. **It puts the tree together** with a grammar of 8 rules.
-3. **It checks what the grammar cannot:** required keys, their order, and values such as an age, a date or a position.
-4. **It writes a web page** with each team, its members, its projects and a table of tasks.
+<p align="center"><sub>A real recording. The program gives the line; the blue marks were added to show where it is.</sub></p>
 
-## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/install-dark.svg"><img src="docs/img/icons/install-light.svg" alt="" width="26" align="absmiddle"></picture> Installation
+## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/problem-dark.svg"><img src="docs/img/icons/problem-light.svg" alt="" width="26" align="absmiddle"></picture> One missing comma
+
+One comma missing among a hundred lines leaves the whole file unread, and it is hard to see. Here it is missing at the end of line 26, so the parser goes on to line 27 and finds a `{` that it did not expect. The message gives the line, the column and what was there.
+
+## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/what-dark.svg"><img src="docs/img/icons/what-light.svg" alt="" width="26" align="absmiddle"></picture> From the file to the page, in four stages
+
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/img/en/stages-phone-dark.svg">
+  <source media="(max-width: 600px)" srcset="docs/img/en/stages-phone-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/en/stages-dark.svg">
+  <img src="docs/img/en/stages-light.svg" alt="Line 19 of the file, a member's age, goes through the four stages of the program: lexer, parser, semantic check and translation. Each of the first three finds its own kind of error, and all of them go in one list at the beginning of the page" width="100%">
+</picture>
+
+<table><tr><td width="170"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/dev-dark.svg"><img src="docs/img/icons/dev-light.svg" alt="" width="22" align="absmiddle"></picture> &nbsp;<b>Lexer</b></td><td>Cuts the text into tokens. Besides texts and numbers, it tells apart dates, URLs, emails and each key of the document.</td></tr><tr><td width="170"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/branch-dark.svg"><img src="docs/img/icons/branch-light.svg" alt="" width="22" align="absmiddle"></picture> &nbsp;<b>Parser</b></td><td>Puts the tree together with the rules of the grammar.</td></tr><tr><td width="170"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/check-dark.svg"><img src="docs/img/icons/check-light.svg" alt="" width="22" align="absmiddle"></picture> &nbsp;<b>Semantic&nbsp;check</b></td><td>Looks at what the grammar cannot: required keys, their order, and values such as an age, a date or a position.</td></tr><tr><td width="170"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/report-dark.svg"><img src="docs/img/icons/report-light.svg" alt="" width="22" align="absmiddle"></picture> &nbsp;<b>Translation</b></td><td>Writes a page with each team, its members, its projects and a table of tasks.</td></tr></table>
+
+## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/install-dark.svg"><img src="docs/img/icons/install-light.svg" alt="" width="26" align="absmiddle"></picture> Open it on Windows or Linux
 
 <details open>
 <summary><b>Windows</b></summary>
@@ -104,18 +90,7 @@ python3 src/parser.py
 
 </details>
 
-## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/features-dark.svg"><img src="docs/img/icons/features-light.svg" alt="" width="26" align="absmiddle"></picture> Features
-
-### Which line is wrong?
-
-<picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/img/fix-phone-dark.webp">
-  <source media="(max-width: 600px)" srcset="docs/img/fix-phone-light.webp">
-  <source media="(prefers-color-scheme: dark)" srcset="docs/img/fix-dark.webp">
-  <img src="docs/img/fix-light.webp" alt="A comma is missing between two members. The program says «Línea 27, Columna 9: token inesperado '{'». The comma is written and the next analysis finds no errors" width="100%">
-</picture>
-
-The message gives the line, the column and what it found there. Here it did not expect a `{`, because the comma that separates it from the previous member is missing.
+## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/features-dark.svg"><img src="docs/img/icons/features-light.svg" alt="" width="26" align="absmiddle"></picture> Four questions about a file
 
 ### It is well written, but is it right?
 
@@ -126,7 +101,28 @@ The message gives the line, the column and what it found there. Here it did not 
   <img src="docs/img/semantic-light.webp" alt="Five mistakes in a well written JSON: a key out of order, a position that does not exist, an email without @, a missing key and the 31st of February" width="100%">
 </picture>
 
-This file opens in any JSON reader. The program compares it with the schema of the assignment and says where each problem is: `equipos[0].integrantes[2]` is the third member of the first team.
+For any JSON reader this file is fine: an email without `@` and a 31st of February are valid JSON. The program compares it with the schema of the assignment and says where each problem is. `equipos[0].integrantes[2]` is the third member of the first team.
+
+### And if nothing is wrong?
+
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/img/tour-phone-dark.webp">
+  <source media="(max-width: 600px)" srcset="docs/img/tour-phone-light.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/tour-dark.webp">
+  <img src="docs/img/tour-light.webp" alt="A file is loaded and analyzed: its syntax tree, its table of tokens, its HTML and the page in the browser, with a team, its four members and its projects" width="100%">
+</picture>
+
+You get the page, so nobody has to count braces to find out which tasks a project has. This is a real recording. The addresses of the photos in the example are invented, so here they answer with drawings.
+
+<details>
+<summary><b>The whole page</b></summary>
+
+<picture>
+  <source media="(max-width: 600px)" srcset="docs/img/page-phone.webp">
+  <img src="docs/img/page.webp" alt="Page made from the example: the team with its logo, its four members and its two projects, each one with its table of tasks" width="100%">
+</picture>
+
+</details>
 
 ### What did the lexer see?
 
@@ -138,16 +134,6 @@ This file opens in any JSON reader. The program compares it with the schema of t
 </picture>
 
 Each piece of the text, with its type and its line. `https://frre.cvg.utn.edu.ar` is a `URL` and not one more `STRING`, and `link` is the key `LINK`. It helps to understand why the parser refused something.
-
-<details>
-<summary><b>The page of the example, whole</b></summary>
-
-<picture>
-  <source media="(max-width: 600px)" srcset="docs/img/page-phone.webp">
-  <img src="docs/img/page.webp" alt="Page made from the example: the team with its logo, its four members and its two projects, each one with its table of tasks" width="100%">
-</picture>
-
-</details>
 
 ### And without the window?
 
@@ -164,9 +150,14 @@ Each piece of the text, with its type and its line. `https://frre.cvg.utn.edu.ar
 
 ### And also
 
-<table><tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/report-dark.svg"><img src="docs/img/icons/report-light.svg" alt="" width="22" align="absmiddle"></picture> &nbsp;<b>Save&nbsp;it</b></td><td>The tree as text, the tokens as CSV and the page as HTML.</td></tr><tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/themes-dark.svg"><img src="docs/img/icons/themes-light.svg" alt="" width="22" align="absmiddle"></picture> &nbsp;<b>Light&nbsp;or&nbsp;dark</b></td><td>In the menu <code>Tema</code>. The pictures of this page follow the theme that you use on GitHub.</td></tr><tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/keys-dark.svg"><img src="docs/img/icons/keys-light.svg" alt="" width="22" align="absmiddle"></picture> &nbsp;<b>With&nbsp;the&nbsp;keyboard</b></td><td><code>Ctrl+Tab</code> leaves the text and goes on to the buttons, <code>Space</code> presses them and the arrows change the tab.</td></tr><tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/shield-dark.svg"><img src="docs/img/icons/shield-light.svg" alt="" width="22" align="absmiddle"></picture> &nbsp;<b>A&nbsp;safe&nbsp;page</b></td><td>The values of the file are shown as text: a <code><script></code> written in the JSON does not run.</td></tr></table>
+<table><tr><td width="190"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/report-dark.svg"><img src="docs/img/icons/report-light.svg" alt="" width="22" align="absmiddle"></picture> &nbsp;<b>Save&nbsp;it</b></td><td>The tree as text, the tokens as CSV and the page as HTML.</td></tr><tr><td width="190"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/themes-dark.svg"><img src="docs/img/icons/themes-light.svg" alt="" width="22" align="absmiddle"></picture> &nbsp;<b>Light&nbsp;or&nbsp;dark</b></td><td>In the menu <code>Tema</code>. The pictures of this page follow the theme that you use on GitHub.</td></tr><tr><td width="190"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/keys-dark.svg"><img src="docs/img/icons/keys-light.svg" alt="" width="22" align="absmiddle"></picture> &nbsp;<b>With&nbsp;the&nbsp;keyboard</b></td><td><code>Ctrl+Tab</code> leaves the text and goes on to the buttons, <code>Space</code> presses them and the arrows change the tab.</td></tr><tr><td width="190"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/shield-dark.svg"><img src="docs/img/icons/shield-light.svg" alt="" width="22" align="absmiddle"></picture> &nbsp;<b>A&nbsp;safe&nbsp;page</b></td><td>The values of the file are shown as text: a <code><script></code> written in the JSON does not run.</td></tr></table>
 
-## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/notes-dark.svg"><img src="docs/img/icons/notes-light.svg" alt="" width="26" align="absmiddle"></picture> The document
+## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/notes-dark.svg"><img src="docs/img/icons/notes-light.svg" alt="" width="26" align="absmiddle"></picture> How a team is written
+
+The assignment gives 31 keys, the order of most of them and the values that some accept. [`equipo_valido.json`](tests/datos/equipo_valido.json) is a whole document that follows all of it, with invented data.
+
+<details>
+<summary><b>The keys, their order and their values</b></summary>
 
 ```json
 {
@@ -200,15 +191,15 @@ The ones with a question mark can be missing or be `null`. So can `version` and 
 - **`estado`** is one of `To do`, `In progress`, `Canceled`, `Done` or `On hold`.
 - **Dates** are `YYYY-MM-DD` and have to exist. Ages are whole numbers, and decimals have two digits at most.
 
-[`equipo_valido.json`](tests/datos/equipo_valido.json) is a whole document that follows all of it, with invented data.
+</details>
 
-## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/how-dark.svg"><img src="docs/img/icons/how-light.svg" alt="" width="26" align="absmiddle"></picture> How it works
+## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/how-dark.svg"><img src="docs/img/icons/how-light.svg" alt="" width="26" align="absmiddle"></picture> Eight rules and a tree
 
 <picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/img/en/grammar-phone-dark.svg">
   <source media="(max-width: 600px)" srcset="docs/img/en/grammar-phone-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/en/grammar-dark.svg">
-  <img src="docs/img/en/grammar-light.svg" alt="The syntax tree of a small document, with the 8 rules of the grammar and the order in which the parser applies them: 13 steps, from the key up to json" width="100%">
+  <img src="docs/img/en/grammar-light.svg" alt="The syntax tree of a small document next to the 8 rules of the grammar. The parser puts it together in 13 steps, from the first key up to json. At each one, a frame marks the new node, its rule and the piece of the text that it stands for" width="100%">
 </picture>
 
 The rules are in [`src/parser.py`](src/parser.py), written in the comment of each function, as PLY asks. They are the rules of any JSON, except that a key has to be one of the 31 that the assignment names: a misspelled key is already a syntax error.
@@ -233,8 +224,6 @@ The [report](doc/Documentaci%C3%B3n-Informe%20%28Segunda%20Entrega%29%202025.pdf
 
 Each key of the tree remembers the line where the parser found it. That is how an error gives its real line, even if the same key appears a hundred times.
 
-The code and its comments are in Spanish.
-
 </details>
 
 ## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/limits-dark.svg"><img src="docs/img/icons/limits-light.svg" alt="" width="26" align="absmiddle"></picture> Limits
@@ -247,15 +236,17 @@ The code and its comments are in Spanish.
 
 ## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/dev-dark.svg"><img src="docs/img/icons/dev-light.svg" alt="" width="26" align="absmiddle"></picture> Contributing
 
+The code is in Spanish, like the assignment. If you find a file that it reads badly, [open an issue](https://github.com/wolkowyski/TPI-SSL-2025/issues) with the piece that fails.
+
+<details>
+<summary><b>Run the tests and build the programs</b></summary>
+
 ```bash
 python3 -m pip install -r requirements.txt
 python3 -m unittest discover -s tests
 ```
 
 They are 36 tests and take about a second. They use the same function as the **Analizar** button, on the group's files, on each rule of the schema and on documents of any shape, and they also press the buttons of the window. GitHub Actions runs them on Windows and Linux with each change, builds both programs and opens them.
-
-<details>
-<summary><b>Build the programs</b></summary>
 
 ```bash
 python3 -m pip install -r requirements-empaquetado.txt
@@ -271,6 +262,8 @@ It makes `parser` and `lexer` with PyInstaller and leaves the package in `dist/`
 **The Parsing Dead** made it as the final project of *Sintaxis y Semántica de los Lenguajes* (Syntax and Semantics of Languages), Information Systems Engineering, UTN Facultad Regional Resistencia, 2025. We are Oriana Belén Aguilar, Gustavo Félix Fernández Calvi, Romina Alejandra Sánchez and [Braian Leonel Wolkowyski](https://github.com/wolkowyski).
 
 What we handed in is in [version 1.0](https://github.com/wolkowyski/TPI-SSL-2025/releases/tag/v1.0), with its [report](doc/Documentaci%C3%B3n-Informe%20%28Segunda%20Entrega%29%202025.pdf), its [guide](doc/Gu%C3%ADa%20-%20Forma%20de%20ejecutar%20el%20programa.docx) and a [video](https://www.youtube.com/watch?v=rjWqTkp1tE8) that shows it working, all in Spanish.
+
+[TPI-SSL-2024](https://github.com/wolkowyski/TPI-SSL-2024), from the year before and with another group, does it the other way: the order of the keys is in its grammar, so a key out of place is a syntax error. Here any order becomes a tree, and the check that comes later finds several mistakes at once.
 
 ## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/license-dark.svg"><img src="docs/img/icons/license-light.svg" alt="" width="26" align="absmiddle"></picture> License
 
