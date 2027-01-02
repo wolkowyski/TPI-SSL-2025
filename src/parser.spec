@@ -1,4 +1,5 @@
 # -*- mode: python ; coding: utf-8 -*-
+import sys
 
 
 a = Analysis(
@@ -25,7 +26,7 @@ exe = EXE(
     name='parser',
     debug=False,
     bootloader_ignore_signals=False,
-    strip=False,
+    strip=sys.platform == 'linux',  # the Python of GitHub Actions has 25 MB of debugging symbols
     upx=True,
     upx_exclude=[],
     runtime_tmpdir=None,
